@@ -1,0 +1,170 @@
+## 0.1.35 (Beta, belum dirilis)
+
+- Perubahan workflow dikirim sebagai salinan di root zip (ekstrak.yml, build.yml), karena ekstrak melewati .github/. Pindahkan ke .github/workflows/ (timpa yang lama). Tidak ada perubahan perilaku aplikasi.
+
+## 0.1.34 (Beta, belum dirilis)
+
+- Nama zip serah-terima diganti dari StreetV3.zip ke Street.zip (.github/workflows/ekstrak.yml, ATURAN_AI.md, CLAUDE.md, ROADMAP.md, HAPUS.txt). Tidak ada perubahan perilaku aplikasi.
+
+## 0.1.33 (Beta, belum dirilis)
+
+- Package diganti dari Recomp.PrdnID.NbaStreetV3 ke Recomp.PrdnID.FifaStreet: folder Java, kelas FifaStreetActivity, nama JNI, AndroidManifest, app/build.gradle, folder data PrdnID/FifaStreet (HddDir, LogDir), file pengaturan fifastreet.toml, nama executable Linux. Ini aplikasi BARU di HP: save, log, dan pengaturan NBA lama tidak ikut pindah, dan aplikasi NBA yang terpasang tidak tertimpa.
+- Dihapus: StreetDialog.java dan GlassDialog.java (sudah tidak dipakai sejak 0.1.27) dan lima gambar NBA tak terpakai di assets/street (lewat HAPUS.txt).
+
+## 0.1.32 (Beta, belum dirilis)
+
+- Tahap 0 selesai: ci/default.xbe.enc dan default.xbe.enc dibuat dari XBE FIFA Street (SHA-1 739a2fdb2bacee23b92726cc3b3b18b9f83cf664); secret XBE_KEY harus diisi key baru.
+- Repo rilis dan cek update jadi PrdnID/FifaStreet-Android; rilis otomatis dilewati (peringatan) bila repo itu belum ada.
+- Ikon launcher dan latar layar awal diganti gambar sementara (teks polos); tools/fifa_placeholder_art.py.
+- Package Recomp.PrdnID.NbaStreetV3 dan folder PrdnID/NbaStreetV3 tetap sementara.
+
+## 0.1.31 (Beta, belum dirilis)
+
+- Tahap 0, identitas proyek: judul aplikasi dan layar awal jadi FIFA Street (USA); config/game.toml, README, build.bat, build.sh, settings.gradle ikut. Workflow build.yml: XBE_SHA1 = 739a2fdb2bacee23b92726cc3b3b18b9f83cf664 (FIFA Street, title 0x45410072), nama APK FifaStreet.apk.
+- Belum diganti: package Recomp.PrdnID.NbaStreetV3, folder PrdnID/NbaStreetV3, repo rilis, ci/default.xbe.enc, ikon dan gambar latar.
+
+## 0.1.30 (Beta, belum dirilis)
+
+- Layar awal: judul di atas kini "NBA Street V3 (USA)"; deskripsi tinggal "Unofficial Recomp by PRDN Studios" (baris nama game di deskripsi dihapus); path game dan SALIN tetap.
+- Rilis otomatis: .github/workflows/build.yml membaca versi dari src/common/version.h, membangun APK dengan versi itu (-PversionName, -PgithubRepo=PrdnID/NSV3-Android), lalu membuat rilis v<versi> di https://github.com/PrdnID/NSV3-Android bila belum ada, berisi NbaStreetV3.apk dan catatan dari CHANGELOG.md.
+
+## 0.1.29 (Beta, belum dirilis)
+
+- Layar awal: tombol utama LANJUT (dan IMPOR GAME) dibesarkan: tulisan 20 -> 30, ikon 26 -> 36, tinggi tombol 62 -> 82.
+- Deskripsi layar awal diganti: "NBA Street V3 (USA)" / "Unofficial Recomp by PRDN Studios", lalu path folder game di plat dengan tombol SALIN (kini juga tampil saat game sudah ada, bukan hanya saat game belum ada).
+- Link update: cek pembaruan dan tombol UNDUH di banner kini memakai https://github.com/PrdnID/NSV3-Android (bawaan app/build.gradle: defaultGithubRepo; workflow rilis tetap bisa menimpanya lewat -PgithubRepo).
+
+## 0.1.28 (Beta, belum dirilis)
+
+- Pesan dari sisi native (game gagal dimulai; rilis game berbeda dari build, Ya/Tidak) tidak lagi memakai kotak sistem: tampil di skin StreetScreen yang sama (native/update.cpp: host::Message, Activity: showNativeMessage). Pilihan aman (Tidak) jadi tombol utama.
+- Path folder game kini di plat gelap dengan tombol SALIN (layar awal tanpa game dan layar akses penyimpanan).
+
+## 0.1.27 (Beta, belum dirilis)
+
+- Semua layar di luar game kini satu skin (StreetScreen, gaya screenshot layar awal): progres impor dengan bilah dan persen, konfirmasi BATAL (Batalkan impor? / Lanjutkan Impor), impor gagal, impor selesai, bukan disc image Xbox (data game salah), akses penyimpanan, update tersedia, tidak ada update, kredit, tawaran laporan bug dan game macet.
+- Setelah impor berhasil, layar awal kembali dengan tombol LANJUT (game tidak lagi mulai sendiri).
+- Dihapus: StreetDialog, GlassDialog, gambar lama bg_import/bg_message/bg_street/dlg_access_id/import_fill, skrip tools/street_art.py, message_art.py, import_art.py.
+
+## 0.1.26 (Beta, belum dirilis)
+
+- Layar awal baru bergaya screenshot (StreetScreen.java): artwork lapangan penuh, judul NBA Street V3, keterangan port, tombol GITHUB (github.com/PrdnID) dan DONASI (sociabuzz.com/prdnid), banner UPDATE TERSEDIA dengan tombol UNDUH. Tombol utama LANJUT memulai game; native kini menunggu tombol itu (nativeStartGame). Tanpa file game, layar yang sama menampilkan "Letakkan file game (Region) di <folder>" dan tombol utamanya IMPOR GAME.
+- Tahap 1 dari 2. Tahap 2: layar impor (progres), batalkan impor, gagal impor, data game salah, dan akses penyimpanan dipindah ke StreetScreen; StreetDialog dan GlassDialog dihapus.
+
+## 0.1.25 (Beta, belum dirilis)
+
+- Tempat dan ukuran bawaan D-pad dan A B X Y menu disamakan dengan screenshot pengguna: D-pad lebih kecil (skala 1.08 -> 0.81), A B X Y sedikit lebih besar (1.21 -> 1.466) dengan jarak antar tombol dirapatkan (x0.8). Tengah keduanya tidak berubah. Layout tersimpan yang masih di tempat bawaan lama ikut pindah; yang sudah kamu atur sendiri tidak diubah (RESET di halaman D-PAD memakai yang baru).
+
+## 0.1.24 (Beta, belum dirilis)
+
+- Layout menu (di luar match) kini punya tombol L, R, L2, R2, L3, R3 dan dua stik analog. Semuanya tersembunyi dari bawaan. Untuk memunculkan: Edit Layout, halaman D-PAD, ketuk tombolnya (tampil samar), tekan SHOW; geser dan ubah ukuran seperti tombol lain. Setelah tampil, ada di menu depan, submenu, menu pause, dan layar logo NBA. L dan R memakai tombol White dan Black, L2 dan R2 memakai LT dan RT, L3 dan R3 klik stik; stik kiri dan kanan bekerja di menu.
+- Nama tombol di editor dan pengaturan: LT menjadi L2, RT menjadi R2, WHITE menjadi L, BLACK menjadi R. Tombol Turbo di match tidak berubah (tetap tempat L2 di layout match).
+- Tempat bawaan baru (hanya untuk RESET atau yang belum pernah dipakai): R2 dan R digeser ke x 0.74 supaya tidak menimpa SELECT/START/gerigi; stik di tengah bawah. Tombol RESET di halaman D-PAD mengembalikan juga tombol dan stik ini ke hidden.
+- Halaman D-PAD Edit Layout kini mengedit layout menu, halaman ANALOG layout match (ganti halaman memindahkan tampilan editor).
+
+## 0.1.23 (Beta, belum dirilis)
+
+- Baris SKIP MOVIES dihapus dari GENERAL, beserta pengaturan `skip_movies` (tidak ada kode lain yang memakainya).
+- Pilihan CUSTOM di GRAPHICS QUALITY dihapus beserta semua barisnya (BLOOM, SHADOWS, REFLECTIONS, WATER DROPS, EFFECT DETAIL, TEXTURE DETAIL, TEXTURE COLOR, ANISOTROPIC FILTER, ANTI-ALIASING) dan pengaturan `gfx_*`. Sisa pilihan: LOW, MEDIUM, HIGH, ULTRA, MAX, ORIGINAL. Pengaturan lama CUSTOM dibaca sebagai ORIGINAL. THEME CUSTOM di TOUCH CONTROLS tidak berubah.
+
+## 0.1.22 (Beta, belum dirilis)
+
+- Pengaturan baru GENERAL > VIBRATION: OFF, VERY LIGHT (bawaan), LIGHT, MEDIUM, STRONG. Mengatur kekuatan getar motor HP saat game bergetar (kontrol sentuh); getar sangat pelan jadi bawaan. Getar stik fisik yang tercolok tidak berubah. Opsi VIBRATION di menu kontrol game sendiri tetap harus ON agar game mengirim getar.
+
+## 0.1.21 (Beta, belum dirilis)
+
+- Tombol Turbo di pertandingan dipindah ke bawah scoreboard (sebelumnya menimpa skor dan bar turbo HUD). Layout.toml lama yang Turbo-nya masih di tempat bawaan lama ikut pindah otomatis; posisi yang sudah kamu atur sendiri tidak diubah (RESET di Edit Layout juga memakai posisi baru).
+
+## 0.1.20 (Beta, belum dirilis)
+
+- Ikon aplikasi diganti dengan gambar STREET V3 dari pengguna (adaptive icon: gambar utuh di zona aman, latar buram dari gambar yang sama; PNG lama di mipmap-* ikut diganti).
+- Koreksi: menu PAUSE di dalam pertandingan (Resume Game, Trick Book, Options, dst.) kini memakai tombol menu (D-pad, A B X Y), bukan tombol match. Pause dikenali dari game membuka overlay pause (ovl.viv), karena flag pause lama tidak pernah berubah. Start menutup menu pause.
+- hud_diag.log mencatat baris `jeda: v3 menu_pause=.. sebab=..` tiap pause dibuka atau ditutup.
+
+## 0.1.19 (Beta, belum dirilis)
+
+- Tata letak bawaan disamakan dengan screenshot pengguna (2400x1080): match (stik kiri, Turbo di kiri atas stik, Steal/Block/Switch, stik SKILL, tiga tombol atas) dan menu (D-pad, berlian A B X Y). Pengguna yang sudah punya layout.toml perlu menekan RESET di Edit Layout.
+
+## 0.1.18 (Beta, belum dirilis)
+
+- Perampingan: 11 gambar sentuh yang tidak dipakai (xc_back, xc_start, xc_logo, xc_lt, xc_rt, xc_black, xc_white, xc_ls_ring, xc_ls_knob, xc_rs_ring, xc_rs_knob) dibuang dari aset APK. Tidak ada perubahan perilaku.
+
+## 0.1.17 (Beta, belum dirilis)
+
+- Koreksi: ikon dan tombol tampilan match (stik, Turbo, Block, Steal, Switch, dll.) muncul di menu dan layar lain di luar pertandingan. Kini tampilan match hanya dipakai saat pertandingan benar-benar berjalan (status pertandingan di game terbaca), bukan hanya karena file pertandingan pernah dibuka.
+- Pilihan MATCH LAYOUT ON dibuang (memaksa tampilan match di semua layar); hanya AUTO dan OFF. Pilihan tersimpan ON dibaca sebagai AUTO.
+- hud_diag.log mencatat baris `match:` setiap InMatch() berubah (untuk diagnosis).
+
+## 0.1.16 (Beta, belum dirilis)
+
+- COLOR STYLE tinggal empat pilihan: ORIGINAL, REALISTIC, MODERN, VIVID. SMOOTH, FILM, dan COLORFUL dihapus. VIVID baru: MODERN dengan saturasi dan vibrance lebih tinggi. Pilihan lama SMOOTH, FILM, atau COLORFUL yang tersimpan dibaca sebagai ORIGINAL; REALISTIC dan MODERN tetap sama.
+
+## 0.1.15 (Beta, belum dirilis)
+
+- Baris BRIGHTNESS dihapus dari menu GRAPHICS (halaman biasa dan CUSTOM). COLOR STYLE tidak berubah. Nilai "brightness" lama di nbastreetv3.toml diabaikan.
+
+## 0.1.14 (Beta, belum dirilis)
+
+- Koreksi: menu pause masih menampilkan kontrol match (stik, Turbo, Block, Steal, Switch). Menu pause kini dikenali dari adegan menu game (Sub/Menu) sehingga memakai D-pad dan A B X Y menu.
+
+## 0.1.13 (Beta, belum dirilis)
+
+- Koreksi: di layar tanpa adegan khusus di luar match (mis. logo NBA) D-pad dan A B X Y muncul di tempat layout bawaan yang tidak bisa diatur di mana pun. Kini semua layar di luar match memakai tempat menu yang diatur di Edit Layout halaman D-PAD.
+
+## 0.1.12 (Beta, belum dirilis)
+
+- Koreksi 0.1.11: D-pad grafiti lama dan A B X Y berwarna masih tampil di layar logo dan layar lain di luar match. Kini D-pad dan A B X Y memakai gambar Xbox Classic di semua layar di luar match (logo, menu, submenu, pause, Edit Layout). Gerigi, START, SELECT tetap white line. Match tetap white line attack/defense.
+
+## 0.1.11 (Beta, belum dirilis)
+
+- Tema WHITE LINE kini punya 3 jenis gambar: match attack, match defense, dan menu. Gambar menu = Xbox Classic (D-pad utuh dan A B X Y) di menu, submenu, dan pause. Gerigi, START, SELECT tetap white line. CUSTOM tetap memakai gambar pengguna.
+
+## 0.1.10 (Beta, belum dirilis)
+
+- Tema XBOX CLASSIC dihapus. Pilihan tema tinggal WHITE LINE (yang dipakai sekarang) dan CUSTOM; START, BACK, dan gerigi memakai skin white line. Pilihan tersimpan lama "xbox_classic" dibaca sebagai WHITE LINE.
+- Menu pause dan semua submenunya (Controller Layout, Options, dst.) kini memakai tampilan menu: D-pad dan A B X Y, bukan kontrol match.
+- Edit Layout, halaman D-PAD: mengatur posisi dan ukuran D-pad serta A B X Y yang tampil di menu dan pause.
+
+## 0.1.9 (Beta, belum dirilis)
+
+- Koreksi 0.1.8: skin XBOX CLASSIC dan tombol bawaan (D-pad, A X Y B, START, BACK, logo Xbox) hanya berlaku di luar match: menu, pause, submenu, dll. Saat match, tata letak dan skin match yang lama dipakai lagi (stik kiri, stik SKILL, A B X Y busur, turbo, START, BACK, gerigi; tanpa D-pad).
+- Tata letak match tersimpan di HP direset sekali ke bawaan lama yang dipulihkan.
+
+## 0.1.8 (Beta, belum dirilis)
+
+- Skin baru XBOX CLASSIC (dari gambar pengguna) jadi tema bawaan untuk semua tombol sentuh: A, B, X, Y, WHITE, BLACK, BACK, START, D-pad utuh, stik kiri dan kanan, LT, RT, dan logo Xbox sebagai tombol pengaturan (roda gigi). Baris THEME punya pilihan XBOX CLASSIC / WHITE LINE / CUSTOM; tata letak lama yang menyimpan WHITE LINE pindah ke XBOX CLASSIC sekali.
+- Bawaan yang tampil hanya D-pad, A X Y B, START dan BACK (di match dan di menu), ditambah logo Xbox. LT, RT, BLACK, WHITE dan kedua stik tersembunyi; Edit Layout menampilkan semuanya (pilih tombol lalu HIDE/SHOW, seret, atau + / -). Tata letak match yang tersimpan sebelum ini diganti satu kali oleh bawaan baru.
+- Turbo (LT) di match memakai garis LT yang berubah kuning lalu merah menurut tingkatnya.
+
+## 0.1.7 (Beta, belum dirilis)
+
+- Di luar match tombol sentuh disederhanakan: hanya D-pad dan A B X Y dengan skin white line yang sama dengan tombol match (plus roda gigi pengaturan). START, SELECT, dan tombol besar A Select tidak tampil di luar match.
+
+## 0.1.6 (Beta, belum dirilis)
+
+- Tombol serang/bertahan tidak lagi terbalik: penentu utama kini rumus game sendiri (tim pemegang bola != tabel[slot], 0x17BF10) dengan tabel kontroler 0x45DC20, bukan nomor pemain / 3.
+
+## 0.1.5 (Beta, belum dirilis)
+
+- Tombol serang/bertahan: pemain pengguna kini dibaca dari tabel penetapan kontroler yang dipakai game sendiri (singleton 0x45DC20), bukan daftar kontroler online yang kosong saat offline (penyebab `pemainku=-1`, `manusia=0/0`). Baris log `bola: v5` menambah `sumber=`, `hum=`, `kontroler=`, `sisitabel=`, `game2=`.
+
+## 0.1.4 (Beta, belum dirilis)
+
+- Scoreboard/HUD pertandingan tetap 4:3 saat gambar diregangkan ke layar penuh: pemampatan HUD (HudSqueeze) kini juga menjangkau HUD yang digambar dengan proyeksi ortografis fixed-function (sebelumnya hanya program vertex dan XYZRHW). Bentuk HUD bisa disetel lewat `hud_aspect` di layout.toml (bawaan 1.3333 = 4:3).
+- Baris log `hudk:` menampilkan `hud=` (bentuk HUD yang dipakai).
+
+## 0.1.3 (Beta, belum dirilis)
+
+- Tim pengguna dipelajari otomatis dari tombol A (umpan ke rekan), tanpa mengedit layout.toml; `my_team` hanya cadangan sebelum cukup data.
+
+## 0.1.2 (Beta)
+
+- Tombol match berganti otomatis: tim pengguna memegang bola (Pass) = tombol menyerang, lawan memegang bola (Switch) = tombol bertahan. Dibaca dari pemegang bola (nomor 0-2 tim 0, 3-5 tim 1); tim pengguna dianggap tim 0, ubah `my_team = 1` di layout.toml bila terbalik.
+
+## 0.1.1 (Beta)
+
+- 0.1.0 (Beta): proyek awal NBA Street V3, turunan dari basis port FIFA Street 2. Belum dikompilasi dan belum diuji.
+- Panel TOUCH CONTROLS: baris CONTROL TYPE dihapus (selalu MODERN); baris pertama diturunkan agar tidak menempel pada tab.
+- Tema LIQUID ORANGE dihapus (sisa WHITE LINE dan CUSTOM).
+- Menu: D-pad dan A, B, X, Y skin white line tampil di menu depan dan submenu.
+- START selalu di samping gerigi (ikon menu Xbox di luar match, bola pause di match); tombol lingkaran SELECT baru di sampingnya.
+- Chip versi di panel menampilkan "v0.1.0 (Beta)".

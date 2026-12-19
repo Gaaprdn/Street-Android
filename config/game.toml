@@ -1,0 +1,6 @@
+# FIFA Street (USA, EA-114), title 0x45410072, XDK belum diverifikasi (dicatat tahap 2)
+# default.xbe SHA-1 739a2fdb2bacee23b92726cc3b3b18b9f83cf664
+# Placeholder: build.bat/build.sh menjalankan xbe_symbols dan menimpa file ini.
+# Jangan menambah [symbols] dengan tangan sebelum itu.
+[xbe]
+path = "assets/default.xbe"

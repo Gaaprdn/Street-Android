@@ -1,0 +1,106 @@
+# Roadmap port FIFA Street (dari basis NBA Street V3)
+
+Satu tahap per sesi. Tiap tahap punya syarat selesai. Lampirkan hanya yang disebut di "Kirim".
+Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, dugaan, belum diverifikasi.
+
+## Keadaan awal (terukur dari file yang diunggah)
+
+- `default.xbe` baru: FIFA Street (EA-114), title `0x45410072`, SHA-1 `739a2fdb2bacee23b92726cc3b3b18b9f83cf664`,
+  retail, 11 seksi (`.text`, `D3D`, `XGRPH`, `DSOUND`, `XPP`, `.rdata`, `.data`, `DOLBY`, `$$XTIMAGE`, `$$XSIMAGE`, `.XTLID`).
+- Repo masih terkunci ke NBA Street V3: title `0x45410058`, SHA-1 `d7676ac8f729c056d5b24dfda3a42aec103599f1`.
+  Build akan menolak XBE FIFA sampai SHA-1 diganti.
+- Semua alamat NBA TIDAK berlaku di XBE FIFA: hook `0x2239F0` (`tools/game_hooks.toml`), `OVERRIDES` di
+  `tools/ensure_symbols.py` (BeginPush `0x356EB0`, EndPush `0x356ED0`, SetPalette `0x353A60`, visibility test,
+  IsBusy, FvfShader, DSOUND SetEG/Pause), `0x45DC20` dan `0x46701C` di `src/game/possession_log.cpp`,
+  nama file `Enviro.ast` / `ldscreen.viv` di `src/game/match_state.cpp`.
+- Belum diverifikasi: versi XDK FIFA (repo mengasumsikan 5849), nama folder data disc FIFA (kode mencari `NFS`).
+
+## Aturan khusus tahap ini
+
+- Setiap alamat harus diverifikasi di XBE FIFA (SHA-1 di atas). Alamat NBA dan alamat basis lama tidak dipercaya.
+- Jangan masukkan `default.xbe` ke repo atau zip. Jangan ubah `.github/` tanpa diminta.
+- Jangan ubah resolusi (`render_percent`, `RenderScale`) kecuali diminta.
+- Tiap update naikkan versi di `src/common/version.h` dan tulis di `CHANGELOG.md`.
+- Pemetaan tombol dan skin sentuh FIFA harus dari manual FIFA Street atau konfirmasi pengguna, bukan tebakan.
+
+---
+
+- [x] **0. Identitas proyek**: ganti semua penanda NBA jadi FIFA Street.
+      - [x] 0a. `config/game.toml`: judul, title `0x45410072`, SHA-1 baru. `native/game_files.cpp` (`kImageSha1`) dan
+            `src/common/game_info.cpp` (judul, teks folder) ikut diganti.
+      - [x] 0b. `.github/workflows/build.yml` (diubah ATAS PERMINTAAN pengguna): `XBE_SHA1`, `APK_NAME`, `RELEASE_REPO`.
+            Catatan: `ekstrak.yml` melewati `.github/` di zip, jadi pasang manual (commit langsung).
+            Sesi 0.1.32: `XBE_SHA1`, `APK_NAME`, `RELEASE_REPO` (PrdnID/FifaStreet-Android, nama usulan; rilis dilewati bila repo belum ada) diganti.
+      - [x] 0c. `ci/default.xbe.enc` baru dari `default.xbe` FIFA, dienkripsi dengan `XBE_KEY`. Perbarui juga `README.md`.
+      - [x] 0d. Keputusan nama package. KEPUTUSAN 0.1.33 (permintaan pengguna): package DIGANTI dari `Recomp.PrdnID.NbaStreetV3` ke `Recomp.PrdnID.FifaStreet`, folder data `PrdnID/FifaStreet`, kelas `FifaStreetActivity`. Yang diubah, ubah juga folder Java, nama JNI,
+            `AndroidManifest.xml`, `app/build.gradle`, `HddDir`/`LogDir` di `native/main.cpp`, nama file settings (`*.toml`),
+            dan `ATURAN_AI.md`. Save/log lama NBA tidak ikut pindah.
+      - [x] 0e. Teks `strings.xml` (values dan values-in), ikon launcher, `assets/street/bg_*.jpg`.
+            0.1.32: gambar SEMENTARA teks polos (tools/fifa_placeholder_art.py), artwork final di tahap 9c.
+      Selesai: workflow lolos tahap cek SHA-1 dengan XBE FIFA. Kirim: Street.zip, log workflow.
+
+- [ ] **1. Netralkan kode khusus NBA**: kosongkan hook dan pembaca alamat NBA.
+      - [ ] 1a. Kosongkan `[[hook]]` `NbaProjAspect` (`0x2239F0`) di `tools/game_hooks.toml`; `src/game/camera_widen.cpp`
+            jadi fungsi kosong.
+      - [ ] 1b. Kosongkan `OVERRIDES` di `tools/ensure_symbols.py` (nilai 0 sampai tahap 3).
+      - [ ] 1c. `possession_log.cpp`, `match_state.cpp`, dan `touch.cpp` (`g_defending`, DumpGuest): matikan pembacaan
+            `0x45DC20`, `0x46701C`, dan deteksi lewat `Enviro.ast`/`ldscreen.viv`. Sisakan fungsi kosong.
+      - [ ] 1d. Periksa `src/d3d/d3d8.cpp` dan `sdk/runtime/cpu/dispatch.cpp` untuk alamat NBA literal.
+      Selesai: tidak ada akses alamat NBA yang berjalan. Kirim: Street.zip.
+
+- [ ] **2. Build pertama**: APK jadi dari XBE FIFA.
+      - [ ] 2a. Jalankan `build.bat` (atau workflow); rekompilasi `default.xbe` FIFA ke `generated/game/`.
+      - [ ] 2b. Catat versi XDK dan library dari hasil `xbe_symbols` (menggantikan asumsi 5849). Perbarui `layout.toml` SDK bila beda.
+      - [ ] 2c. Periksa `game.toml` hasil build dengan `tools/check_symbols.py`.
+      Selesai: APK jadi dan terpasang di HP (belum perlu bisa main). Kirim: game.toml hasil build, log error bila gagal.
+
+- [ ] **3. Simbol**: cari ulang alamat yang tidak dikenali SDK di XBE FIFA.
+      - [ ] 3a. BeginPush dan EndPush. DUGAAN: bila XDK sama dengan NBA, pola byte fungsi D3D identik, jadi cari lewat
+            pola dari disassembly NBA (`tools/xbe_tool.py`). Verifikasi tiap alamat dengan memeriksa pemanggilnya.
+      - [ ] 3b. SetPalette (tulis `SET_TEXTURE_PALETTE` 0x1B20), visibility test (Begin/End/GetResult), IsBusy, `D3D_FvfShader`.
+      - [ ] 3c. DSOUND: `IDirectSoundBuffer_SetEG` dan `Pause`. Catat yang memang tidak di-link game (DIKETAHUI_ABSEN).
+      - [ ] 3d. Isi `OVERRIDES` hanya dengan alamat yang sudah diverifikasi. Build ulang.
+      Selesai: `check_symbols.py` melaporkan tidak ada simbol wajib bernilai 0. Kirim: game.toml, default.xbe.
+
+- [ ] **4. Boot**: lewat logo, memuat database dan save, sampai adegan 3D tanpa crash.
+      - [ ] 4a. `native/game_files.cpp`: verifikasi nama folder data disc FIFA (kode sekarang mencari `NFS`; ganti bila beda).
+            Deteksi ISO dan XBE lepas harus tetap jalan.
+      - [ ] 4b. `GameImporter`/`StreetImport`: teks dan pemeriksaan impor sesuai FIFA.
+      - [ ] 4c. Uji di HP, cek log awal dan crash (`crash_<tanggal>.txt`).
+      Selesai: minimal 60 detik di adegan tanpa crash. Kirim: hud_diag.log, crash log bila ada.
+
+- [ ] **5. Video dan audio**: pastikan video intro/menu dan suara jalan. Kirim: hud_diag.log, catatan hasil dengar.
+
+- [ ] **6. Menu dan kontrol**: gamepad dulu, sentuh menyusul.
+      - [ ] 6a. Gamepad mengikuti posisi pad Xbox. Verifikasi fungsi tiap tombol di FIFA Street.
+      - [ ] 6b. Deteksi jeda: cari penanda jeda di FIFA (alamat NBA tidak dipakai). Tanpa ini binding kustom tetap aktif di menu jeda.
+      - [ ] 6c. Skin sentuh FIFA: operan, tembakan, lob, skill move/trik, sprint, tekel/slide. Buang skin basket
+            (Shoot/Dunk, Block, Steal) dan `tools/nba_art.py`; buat skrip skin baru. Pemetaan dari manual FIFA Street.
+      - [ ] 6d. Turbo NBA (LT/RT/L3, 3 tingkat) dievaluasi ulang: apakah ada padanan di FIFA atau jadi tombol sprint biasa.
+      Selesai: kontrol dikonfirmasi pengguna di HP. Kirim: screenshot, hud_diag.log (baris `pad:`).
+
+- [ ] **7. Pertandingan**: render lapangan, teks/font, HUD.
+      - [ ] 7a. `InMatch()`: cari penanda pertandingan hidup yang baru (nama file yang dibuka game atau bendera di memori).
+            Syarat: tidak aktif di menu, jeda, logo, loading.
+      - [ ] 7b. Aspek kamera (`WidenAspect`): cari pembuat matriks perspektif FIFA, lalu hook baru. DUGAAN: fungsinya mirip NBA.
+      - [ ] 7c. Scoreboard/HUD 4:3 (`HudSqueeze`, `hud_aspect` di `layout.toml`); cek `MarkDirty` pada lock `NOOVERWRITE` untuk font.
+      - [ ] 7d. Uji alpha/blend dan palet P8 bila ada tekstur salah.
+      Selesai: pertandingan terlihat benar di HP. Kirim: screenshot, hud_diag.log (baris `hudk:`).
+
+- [ ] **8. Serang/bertahan otomatis**: cari pembaca pemegang bola dan tim pengguna di FIFA (tabel kontroler, bukan alamat NBA).
+      Selesai: skin tombol berganti serang/bertahan saat penguasaan bola berubah. Kirim: hud_diag.log (baris `bola:`).
+
+- [ ] **9. Performa, tampilan, dan rilis**.
+      - [ ] 9a. Perf log dan pengaturan grafis di HP.
+      - [ ] 9b. `translations.cpp` dan `strings.xml`: buang sisa teks NBA.
+      - [ ] 9c. Ikon dan gambar aplikasi final; naikkan versi; `CHANGELOG.md`; rilis.
+      Selesai: APK rilis dari workflow. Kirim: build APK.
+
+- [ ] **10. Ikon match hanya saat pertandingan**: stik dan tombol aksi tampil hanya saat `InMatch()` benar
+      (bergantung 7a). Selesai: tidak tampil di menu, jeda, logo, loading. Kirim: screenshot menu dan match, hud_diag.log (baris `match:`).
+
+## Perlu ditanyakan ke pengguna
+
+- Masih punya repo FIFA Street lama (basis sebelum jadi NBA)? Hook dan alamat di dalamnya bisa menghemat tahap 3 sampai 8.
+- Nama package baru atau tetap `Recomp.PrdnID.FifaStreet` sementara?
+- Region disc yang dipakai (XBE ini NA). Apakah perlu mendukung region lain?
