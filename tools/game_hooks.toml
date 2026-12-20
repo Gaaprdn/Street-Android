@@ -1,0 +1,3 @@
+# Hook FIFA Street (EA-114, title 0x45410072, SHA-1 739a2fdb2bacee23b92726cc3b3b18b9f83cf664).
+# Tahap 1 (0.1.36): KOSONG. Hook NbaProjAspect (0x2239F0) milik NBA Street V3 dibuang; alamat NBA tidak berlaku di XBE ini.
+# Hook baru hanya ditambahkan setelah alamatnya diverifikasi di XBE FIFA (kamera: tahap 7b).

@@ -1,3 +1,9 @@
+## 0.1.36 (Beta, belum dirilis)
+
+- Tahap 1 (netralkan kode NBA): tidak ada lagi akses alamat NBA yang berjalan. Hook `NbaProjAspect` (0x2239F0) dihapus dari `tools/game_hooks.toml` dan `camera_widen.cpp` tinggal `WidenAspect()` kosong; `OVERRIDES` di `tools/ensure_symbols.py` dikosongkan (semua alamat NBA, nilai 0 sampai tahap 3); `possession_log.cpp` tidak lagi membaca 0x46701C, 0x45DC20, 0x45DD9C, 0x44CE50, 0x44CE58; `match_state.cpp` tidak lagi mendeteksi pertandingan lewat Enviro.ast/ldscreen.viv; `text_patch.cpp` tidak lagi mendeteksi menu pause lewat ovl.viv@8889088.
+- Akibat sementara (sampai tahap 6b, 7a, 8): `InMatch()` selalu false, `MatchPaused()` selalu false, `GamebreakerReady()` selalu false (B tidak lagi jadi kombo B+LT+RT), serang/bertahan tidak berganti otomatis (tetap serang). Kontrol sentuh memakai tampilan menu.
+- Salinan workflow di root zip: `build.yml` (XBE_SHA1 FIFA 739a2fdb..., APK FifaStreet.apk, rilis PrdnID/FifaStreet-Android) dan `ekstrak.yml` (Street.zip). Pindahkan ke `.github/workflows/` (timpa). Tanpa ini workflow masih memeriksa SHA-1 NBA dan akan menolak XBE FIFA.
+
 ## 0.1.35 (Beta, belum dirilis)
 
 - Perubahan workflow dikirim sebagai salinan di root zip (ekstrak.yml, build.yml), karena ekstrak melewati .github/. Pindahkan ke .github/workflows/ (timpa yang lama). Tidak ada perubahan perilaku aplikasi.

@@ -1,9 +1,10 @@
 # Catatan bug dan riwayat
 
 ## Status
-Versi 0.1.24 Beta. Tahap 1 selesai. APK jadi dan berjalan di HP (lihat riwayat). Scoreboard 4:3 (0.1.4) belum diuji di HP.
+Versi 0.1.36 Beta. Port FIFA Street dari basis NBA Street V3: tahap 0 dikerjakan, tahap 1 dikerjakan (menunggu konfirmasi pengguna). Belum ada build dari XBE FIFA; tahap 2 berikutnya. Riwayat di bawah sebelum 2026-12-19 (0.1.31) adalah riwayat NBA.
 
 ## Riwayat
+- 2026-12-20 (0.1.36, tahap 1): TERUKUR: `g++ -fsyntax-only` lolos untuk `possession_log.cpp`, `match_state.cpp`, `text_patch.cpp`, `camera_widen.cpp`; `ensure_symbols.py` dengan OVERRIDES kosong jalan (menambah nama hilang bernilai 0); grep literal alamat 0x1xxxxx-0x6xxxxx di `src/`, `native/`, `sdk/runtime/cpu` di luar komentar tinggal konstanta umum (0x382010 mixer, 0x400000 flag layar). Semua fungsi yang dipakai pemanggil dipertahankan (daftar sama dengan sebelumnya, kecuali `NbaProjAspect` yang dihapus). Perilaku sementara: InMatch/MatchPaused/GamebreakerReady selalu false, serang/bertahan tetap serang. BELUM: touch.cpp/input.cpp/menu.cpp tidak dikompilasi (butuh SDL3), APK belum dibuat. DUGAAN: tahap 2 butuh `build.yml` baru dipasang di `.github/workflows/` (salinan di root zip); repo yang diunggah masih memeriksa SHA-1 NBA. Dihapus: tidak ada file. Street.zip sebelumnya (0.1.31-0.1.35) tampaknya belum dipasang di repo yang diunggah (ROADMAP/build.yml di sana masih NBA), jadi isinya digabung ke zip ini.
 - 2026-12-19 (0.1.30): judul layar awal "NBA Street V3 (USA)", deskripsi tinggal Unofficial Recomp by PRDN Studios; build.yml (.github diubah ATAS PERMINTAAN pengguna) ditambah langkah rilis otomatis ke PrdnID/NSV3-Android. Belum dijalankan. Catatan: ekstrak.yml melewati .github/ di zip, jadi build.yml harus dipasang manual (commit langsung). Perlu secret RELEASE_TOKEN bila repo sumber bukan NSV3-Android.
 - 2026-12-19 (0.1.29): LANJUT dibesarkan, deskripsi layar awal + path game, repo update PrdnID/NSV3-Android. Belum dibuild/diuji di HP; DUGAAN: region "(USA)" ditulis tetap (belum dibaca dari XBE). Tidak ada file dihapus.
 - 2026-12-17 (tahap 0): basis dari FIFA Street 2; ganti nama ke NbaStreetV3; kosongkan hook dan override;

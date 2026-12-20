@@ -39,14 +39,18 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
             0.1.32: gambar SEMENTARA teks polos (tools/fifa_placeholder_art.py), artwork final di tahap 9c.
       Selesai: workflow lolos tahap cek SHA-1 dengan XBE FIFA. Kirim: Street.zip, log workflow.
 
-- [ ] **1. Netralkan kode khusus NBA**: kosongkan hook dan pembaca alamat NBA.
-      - [ ] 1a. Kosongkan `[[hook]]` `NbaProjAspect` (`0x2239F0`) di `tools/game_hooks.toml`; `src/game/camera_widen.cpp`
+- [x] **1. Netralkan kode khusus NBA**: kosongkan hook dan pembaca alamat NBA.
+      - [x] 1a. Kosongkan `[[hook]]` `NbaProjAspect` (`0x2239F0`) di `tools/game_hooks.toml`; `src/game/camera_widen.cpp`
             jadi fungsi kosong.
-      - [ ] 1b. Kosongkan `OVERRIDES` di `tools/ensure_symbols.py` (nilai 0 sampai tahap 3).
-      - [ ] 1c. `possession_log.cpp`, `match_state.cpp`, dan `touch.cpp` (`g_defending`, DumpGuest): matikan pembacaan
+      - [x] 1b. Kosongkan `OVERRIDES` di `tools/ensure_symbols.py` (nilai 0 sampai tahap 3).
+      - [x] 1c. `possession_log.cpp`, `match_state.cpp`, dan `touch.cpp` (`g_defending`, DumpGuest): matikan pembacaan
             `0x45DC20`, `0x46701C`, dan deteksi lewat `Enviro.ast`/`ldscreen.viv`. Sisakan fungsi kosong.
-      - [ ] 1d. Periksa `src/d3d/d3d8.cpp` dan `sdk/runtime/cpu/dispatch.cpp` untuk alamat NBA literal.
+      - [x] 1d. Periksa `src/d3d/d3d8.cpp` dan `sdk/runtime/cpu/dispatch.cpp` untuk alamat NBA literal.
       Selesai: tidak ada akses alamat NBA yang berjalan. Kirim: Street.zip.
+      Sesi 0.1.36 (dikerjakan, MENUNGGU konfirmasi pengguna): 1a-1c dikosongkan; `text_patch.cpp` (ovl.viv@8889088) ikut dikosongkan.
+      `DumpGuest` (touch.cpp) dibiarkan: hanya menyalin memori fisik 0x80000000, bukan alamat NBA. `g_defending` dibiarkan:
+      hanya variabel, tidak membaca alamat; kini tetap false karena pengisinya (`UpdateBall`) kosong. 1d: `d3d8.cpp` hanya
+      komentar dan konstanta umum (0x400000 flag layar), `dispatch.cpp` tanpa literal alamat. Belum dikompilasi penuh (butuh SDL3/NDK).
 
 - [ ] **2. Build pertama**: APK jadi dari XBE FIFA.
       - [ ] 2a. Jalankan `build.bat` (atau workflow); rekompilasi `default.xbe` FIFA ke `generated/game/`.
