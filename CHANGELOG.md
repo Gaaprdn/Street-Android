@@ -1,3 +1,24 @@
+## 0.1.45 (Beta, belum dirilis)
+
+- Tahap 7c (HUD dan menu widescreen): lapisan 2D game (HUD pertandingan dan menu) kini dimampatkan ke tengah supaya bentuknya tetap 4:3 saat bingkai dilebarkan; latar dan lapisan layar penuh (titik di tepi) tetap penuh. Sebelumnya mekanisme ini (`HudSqueeze` di `native/vulkan.cpp`) mati karena terkunci di `MatchRenderTweaks()`; kini faktornya `touch::HudSqueeze()` (= bentuk HUD `hud_aspect` dibagi bentuk bingkai, 1 = mati), berlaku di menu dan match. Trik render NBA lain (potong render target, refleksi, tabel FX, HudPhase) tetap mati.
+- Sentuhan menu (`FePointer`, `native/touch.cpp`) dikoreksi: titik sentuh di x ditarik balik sesuai faktor pemampatan supaya mengenai tombol yang digambar.
+- Baris `hudk:` di hud_diag.log kini tercatat tiap 2 dtk di mana pun faktor < 1 (bukan hanya di match).
+- Mematikan: `hud_aspect = 2.5` di layout.toml, atau INTERFACE WIDTH = ORIGINAL (4:3).
+- DUGAAN/BELUM DIUJI: game sudah diberi tahu layar lebar saat boot (`app::Widescreen()` bila bingkai >= 3:2); bila FIFA sendiri sudah memampatkan 2D di mode itu, hasilnya terlalu sempit dan `hud_aspect` perlu dinaikkan. Video (FMV) dan lapisan 2D yang tidak digambar lewat XYZRHW/program vertex w=0/ortografis tidak tersentuh.
+
+## 0.1.44 (Beta, belum dirilis)
+
+- Tahap 7b (aspek kamera): `src/game/camera_widen.cpp` kini menulis bentuk bingkai (`game::Aspect()`) ke dua float aspek kamera game, 0x289CCC (4:3) dan 0x289CC8 (16:9), tiap present. TERUKUR di XBE FIFA: fungsi 0xD73F0 mengembalikan salah satunya dan dipanggil dari 0x10FA34 (kamera [+0xC4]), 0x128A20 (thunk) dan 0x132E13 (proyeksi); kedua float tidak dirujuk kode lain. Tanpa hook baru, tanpa perlu rekompilasi.
+- Pakai: INTERFACE WIDTH = FULL SCREEN (atau 16:9 / 18:9) di panel pengaturan. Bawaan tetap ORIGINAL (4:3), jadi tanpa mengubahnya tidak ada perbedaan.
+- Belum: HUD pertandingan masih meregang (tahap 7c), konstanta 4:3 lain (0x2D724, 0x2ED3E0) tidak disentuh.
+
+## 0.1.43 (Beta, belum dirilis)
+
+- Tahap 6c (sebagian): skin sentuh pertandingan diganti skin FIFA dari pengguna (`tools/ref/fifa_skin_attack.jpg`, `fifa_skin_defend.jpg`, dipotong oleh `tools/fifa_art.py`). Serang: B Shooting, A Passing, X Crossing, Y Show Off. Bertahan: B Intercept, A Switch, X Tackle, Y Show Off. Gambar `m_*`, `d_*`, `wl_*`, `wld_*` (a, b, x, y) ditimpa.
+- Keempat tombol ada di kanan. Y tidak lagi berbagi tempat dengan B dan tidak lagi hanya tampil saat bertahan; B tidak lagi disembunyikan saat bertahan. Y kini bisa digeser di editor tata letak match. Tempat bawaan Y: x 0.8420, y 0.4700 (di atas X, kiri B); A, B, X tidak berubah.
+- Tata letak tersimpan (`match_version` 16): Y yang masih menumpuk di B ikut pindah ke tempat baru; Y yang sudah digeser sendiri dibiarkan.
+- Tidak diubah: gambar Turbo (`t_*.png`, masih skin lama) dan cincin stik. `tools/nba_art.py` kini hanya membuat dua hal itu (tidak lagi menimpa A B X Y).
+
 ## 0.1.42 (Beta, belum dirilis)
 
 - Tahap 7a (versi file): `InMatch()` kini benar dari saat game membuka `D:\DATA\frontend\ingame.big` (mulai memuat pertandingan) sampai membuka `preloadz.big` atau `frontend\feman.big` (kembali ke menu depan). Terukur dari hud_diag.log 0.1.38 (satu sesi). Akibat: kontrol sentuh memakai tampilan match, ikon match tampil, dan binding gamepad kustom aktif di pertandingan.

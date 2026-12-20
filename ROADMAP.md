@@ -96,6 +96,7 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
       - [ ] 6b. Deteksi jeda: cari penanda jeda di FIFA (alamat NBA tidak dipakai). Tanpa ini binding kustom tetap aktif di menu jeda.
       - [ ] 6c. Skin sentuh FIFA: operan, tembakan, lob, skill move/trik, sprint, tekel/slide. Buang skin basket
             (Shoot/Dunk, Block, Steal) dan `tools/nba_art.py`; buat skrip skin baru. Pemetaan dari manual FIFA Street.
+            Sesi 0.1.43 (dikerjakan, MENUNGGU konfirmasi di HP): skin FIFA dari pengguna terpasang (`tools/fifa_art.py`), A B X Y di kanan, Y tempat sendiri. Belum: Turbo/sprint (6d), skin bertahan otomatis (tahap 8).
       - [ ] 6d. Turbo NBA (LT/RT/L3, 3 tingkat) dievaluasi ulang: apakah ada padanan di FIFA atau jadi tombol sprint biasa.
       Selesai: kontrol dikonfirmasi pengguna di HP. Kirim: screenshot, hud_diag.log (baris `pad:`).
 
@@ -107,7 +108,9 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
             Belum: bola mulai jalan (flag menyala sejak loading), menu jeda (flag tetap menyala), stadion/mode lain. DUGAAN: tiap mode membuka `ingame.big`.
 
 - [ ] 7b. Aspek kamera (`WidenAspect`): cari pembuat matriks perspektif FIFA, lalu hook baru. DUGAAN: fungsinya mirip NBA.
+      Sesi 0.1.44 (dikerjakan, MENUNGGU konfirmasi di HP): tanpa hook; `WidenAspect` menulis aspek bingkai ke float 0x289CCC/0x289CC8 (getter 0xD73F0). Syarat: INTERFACE WIDTH = FULL SCREEN.
       - [ ] 7c. Scoreboard/HUD 4:3 (`HudSqueeze`, `hud_aspect` di `layout.toml`); cek `MarkDirty` pada lock `NOOVERWRITE` untuk font.
+      Sesi 0.1.45 (dikerjakan, MENUNGGU konfirmasi di HP): pemampatan aktif di menu dan match (`touch::HudSqueeze`), sentuhan menu dikoreksi. Kirim: screenshot menu dan match, baris `hudk:`.
       - [ ] 7d. Uji alpha/blend dan palet P8 bila ada tekstur salah.
       Selesai: pertandingan terlihat benar di HP. Kirim: screenshot, hud_diag.log (baris `hudk:`).
 

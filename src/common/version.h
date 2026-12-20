@@ -5,9 +5,12 @@
 // CHANGELOG.md. Workflow GitHub membuat rilis v<APP_VERSION> otomatis bila rilis itu belum ada.
 // 2026-12-18 (permintaan pengguna): mulai dari 0.1.0 (Beta), kini 0.1.4; SETIAP update berikutnya menaikkan versi (0.1.1, 0.1.2, ...),
 // update besar menaikkan minor (0.2.0). Setiap kenaikan ditulis di CHANGELOG.md.
-#define APP_VERSION "0.1.42"
+#define APP_VERSION "0.1.45"
 // Label tahap yang ditampilkan di chip versi panel pengaturan ("v0.1.0 (Beta)"); kosongkan ("") saat rilis stabil.
 #define APP_VERSION_STAGE "Beta"
+// 0.1.45 (2026-12-20): tahap 7c: pemampatan 2D (HUD dan menu) ke tengah aktif di menu dan match (touch::HudSqueeze), sentuhan menu dikoreksi; trik render NBA lain tetap mati.
+// 0.1.44 (2026-12-20): tahap 7b: aspek kamera pertandingan mengikuti bingkai (camera_widen.cpp menulis float aspek 4:3 dan 16:9 di 0x289CCC/0x289CC8).
+// 0.1.43 (2026-12-20): tahap 6c (sebagian): skin sentuh FIFA (B Shooting/Intercept, A Passing/Switch, X Crossing/Tackle, Y Show Off), keempat tombol di kanan; Y punya tempat sendiri dan selalu tampil.
 // 0.1.42 (2026-12-20): tahap 7a (versi file): InMatch() menyala saat frontend\\ingame.big dibuka, mati saat preloadz.big/feman.big dibuka; trik render turunan NBA dipisah ke MatchRenderTweaks() (false) supaya gambar 3D tidak berubah.
 // 0.1.41 (2026-12-20): tahap 5 selesai (dikonfirmasi pengguna: video dan audio normal); hanya dokumen.
 // 0.1.40 (2026-12-20): tahap 4 selesai (dikonfirmasi pengguna: lapangan 3D, >60 dtk, tanpa crash); hanya dokumen.

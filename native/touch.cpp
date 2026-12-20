@@ -499,7 +499,7 @@ constexpr Layout kRacing = {{
 // 0.1.9 (permintaan pengguna 2026-12-18): tata letak match KEMBALI ke yang lama (dipulihkan dari APK sebelum 0.1.8): stik kiri, stik SKILL,
 // A B X Y busur, turbo, START, BACK dan gerigi. D-pad, BLACK, WHITE dan R3 tersembunyi. Skin match tetap white line.
 constexpr Layout kMatch = {{
-    {0.8117f, 0.8843f, 0.0815f}, {0.9229f, 0.5787f, 0.0815f}, {0.8300f, 0.6685f, 0.0815f}, {0.9229f, 0.5787f, 0.0815f},
+    {0.8117f, 0.8843f, 0.0815f}, {0.9229f, 0.5787f, 0.0815f}, {0.8300f, 0.6685f, 0.0815f}, {0.8420f, 0.4700f, 0.0815f},  // 0.1.43: Y (Show Off) di tempat sendiri, di atas X dan kiri B (skin FIFA, keempat tombol di kanan)
     {0.1392f, 0.3400f, 0.0722f}, {0.7280f, 0.6900f, 0.0722f},  // 0.1.21: Turbo (lt) diturunkan ke bawah scoreboard (sebelumnya y 0.2148 menimpa skor/bar turbo HUD)
     {0.9050f, 0.0741f, 0.0463f}, {0.8467f, 0.0741f, 0.0463f}, {0.9630f, 0.0741f, 0.0463f},  // 0.1.19: jari-jari terukur dari screenshot pengguna
     {0.0750f, 0.2800f, 0.0450f, true}, {0.0750f, 0.4600f, 0.0450f, true}, {0.0350f, 0.3700f, 0.0450f, true}, {0.1150f, 0.3700f, 0.0450f, true},
@@ -694,7 +694,7 @@ constexpr int64_t kOldestLayout = 6;  // places saved with the racing layout are
 // the match look's places: a layout saved before the reference picture of 0.4.1 keeps its menus' places but gets kMatch's
 constexpr int64_t kXboxVersion = 2;  // 1: the XBOX look's places measured from the player's picture (0.2.0.devbug44)
 constexpr int64_t kOldestMatch = 14;  // places saved before this are dropped
-constexpr int64_t kMatchVersion = 15;  // 15: Turbo di bawah scoreboard (0.1.21, hanya bila masih di tempat lama); 14: tata letak match dipulihkan, skin XBOX CLASSIC hanya di luar match (2026-12-18); 13: skin XBOX CLASSIC, bawaan hanya D-pad A X Y B START BACK (2026-12-18); 12: SELECT (back) shown beside START (2026-12-18), the other places kept; 11: tata letak bawaan dari screenshot pengguna; 10: turbo satu tombol geser; 9: tiga tombol turbo NBA; 3: START beside the gear (0.4.2); 4: the clear glass picture's places (0.4.3); 5: LT shown, the gear and START in the top right corner (0.4.5); 6: LT in the top left corner (0.4.6); 7: the gear in the far corner, START left of it (0.6.25); 8: A, B, X, Y and the SKILL stick moved to the right edge so they leave the HUD's name plates clear (0.2.0.devbug18)
+constexpr int64_t kMatchVersion = 16;  // 16: Y (Show Off) punya tempat sendiri di kanan (0.1.43, hanya bila masih menumpuk di B); 15: Turbo di bawah scoreboard (0.1.21, hanya bila masih di tempat lama); 14: tata letak match dipulihkan, skin XBOX CLASSIC hanya di luar match (2026-12-18); 13: skin XBOX CLASSIC, bawaan hanya D-pad A X Y B START BACK (2026-12-18); 12: SELECT (back) shown beside START (2026-12-18), the other places kept; 11: tata letak bawaan dari screenshot pengguna; 10: turbo satu tombol geser; 9: tiga tombol turbo NBA; 3: START beside the gear (0.4.2); 4: the clear glass picture's places (0.4.3); 5: LT shown, the gear and START in the top right corner (0.4.5); 6: LT in the top left corner (0.4.6); 7: the gear in the far corner, START left of it (0.6.25); 8: A, B, X, Y and the SKILL stick moved to the right edge so they leave the HUD's name plates clear (0.2.0.devbug18)
 
 void LoadLayout() {
     g_loaded = true;
@@ -780,6 +780,17 @@ void LoadLayout() {
         if (saved_match < kMatchVersion)  // 12: SELECT was a hidden menu control before; it gets kMatch's place and shows
             for (size_t i = 0; i < kButtonCount; i++)
                 if (kButtons[i].press == kBit + 5) g_layout_alt[i] = kMatch[i];
+        // 16 (0.1.43): Y tidak lagi berdiri di tempat B; hanya yang masih menumpuk di B (tempat bawaan lama) ikut pindah
+        if (saved_match < 16) {
+            size_t yi = kButtonCount, bi = kButtonCount;
+            for (size_t i = 0; i < kButtonCount; i++) {
+                if (kButtons[i].press == kAnalogY) yi = i;
+                if (kButtons[i].press == kAnalogB) bi = i;
+            }
+            if (yi < kButtonCount && bi < kButtonCount && std::fabs(g_layout_alt[yi].x - g_layout_alt[bi].x) < 0.01f &&
+                std::fabs(g_layout_alt[yi].y - g_layout_alt[bi].y) < 0.01f)
+                g_layout_alt[yi] = kMatch[yi];
+        }
         // 15 (0.1.21): Turbo pindah ke bawah scoreboard; hanya yang masih di tempat bawaan lama (0.1392, 0.2148) ikut pindah,
         // posisi yang diatur sendiri oleh pengguna dibiarkan
         if (saved_match < 15)
@@ -1042,7 +1053,7 @@ bool ButtonShown(size_t i) {
         // XBOX: the full controller, including BLACK and WHITE; the gear outside a match stands where kMatch puts it
         if (XboxPreview()) return b.press != kPanel;
         // MATCH (0.2.0, whatever CONTROL TYPE is): the match's controls only: A B X Y, START and the settings gear
-        return (b.press >= kAnalogA && b.press < kAnalogY) || b.press == kAnalogLT || b.press == kAnalogRT || b.press == kBit + 6 ||
+        return (b.press >= kAnalogA && b.press <= kAnalogY) || b.press == kAnalogLT || b.press == kAnalogRT || b.press == kBit + 6 ||
                b.press == kBit + 4 || b.press == kBit + 5 || b.press == kPanel;
     }
     // START and SELECT stand beside the gear whatever the scene (2026-12-18)
@@ -1055,11 +1066,7 @@ bool ButtonShown(size_t i) {
     }
     if (const game::Scene s = SceneNow(); s != game::Scene::Off) return SceneShown(i, s);
     if (FeFace(i) || FeDpad(i)) return true;
-    // NBA: Y tidak punya fungsi saat menyerang; saat bertahan menggantikan B
-    if (g_look_match && b.press == kAnalogY) return g_defending.load() && !g_layout[1].hidden && !NoPlayButtons();
     if (g_layout[i].hidden && !b.keep) return false;  // the settings gear is never hidden
-    // NBA bertahan: Block di Y, B tidak dipakai (skin pengguna)
-    if (g_look_match && g_defending.load() && b.press == kAnalogB) return false;
     if (FeMenu() && !g_xbox) return b.keep;  // the settings gear alone (0.2.1: XBOX keeps its whole pad)
     if (NoPlayButtons() && !b.keep) {
         // SPRINT, TRICK, START, B, Y: all but the settings gear; in a replay A and X stay
@@ -1271,8 +1278,6 @@ bool DrawDpadPiece(ImDrawList* dl, std::string_view name, bool on, int fade) {
 
 // a control's place: its layout's, or the FEng menus' own for a face button, a trigger and the dpad
 Place PlaceOf(size_t i) {
-    // NBA: di pertandingan Y (Block, hanya saat bertahan) berdiri di tempat B, mengikuti tata letak B pengguna
-    if (g_look_match && !g_editing && i < kButtonCount && kButtons[i].press == kAnalogY && !FeFace(i)) return g_layout[1];
     float h = Height(), w = std::max(Width(), 1.0f);
     if (i < kButtonCount && FeFace(i)) {
         // A bottom, B right, X left, Y top, as on the pad; LT left and RT right above
@@ -1839,7 +1844,10 @@ void FeSwipe(const Finger& f) {
 void FePointer(const Finger& f, bool down) {
     float w = Width(), h = Height(), aspect = game::Aspect();
     float vw = std::min(w, h * aspect), vh = vw / aspect;
-    game::FeTouch(down, (f.x - (w - vw) / 2) / vw, (f.y - (h - vh) / 2) / vh);
+    float nx = (f.x - (w - vw) / 2) / vw;
+    // 0.1.45: the menus' 2D layer is squeezed toward the middle (HudSqueeze), so a tap's x is stretched back to where the game drew it
+    if (const float k = HudSqueeze(); k < 1.0f) nx = std::clamp(0.5f + (nx - 0.5f) / k, 0.0f, 1.0f);
+    game::FeTouch(down, nx, (f.y - (h - vh) / 2) / vh);
 }
 
 // FEng's screen in the frame as the presenter letterboxes it: 480 high, and 480 times the frame's aspect wide with
@@ -3740,7 +3748,11 @@ void StepMatchRole(int step) {
 bool RoleAuto() { return g_role_mode.load() == 0; }
 
 int MyTeam() { return g_my_team.load(); }  // no lock: read on the input thread every pad poll; set once by LoadLayout
-float HudAspect() { return g_hud_aspect.load(); }  // 0.1.4: any thread (the renderer reads it every draw); set once by LoadLayout
+float HudAspect() { return g_hud_aspect.load(); }
+float HudSqueeze() {
+    const float a = game::Aspect(), h = g_hud_aspect.load();
+    return a > h * 1.005f ? h / a : 1.0f;
+}  // 0.1.4: any thread (the renderer reads it every draw); set once by LoadLayout
 
 void SetDefending(bool defending) {
     if (RoleAuto()) g_defending = defending;

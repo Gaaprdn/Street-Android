@@ -633,10 +633,9 @@ std::string HudSqueezeClip(std::string src) {
 // the squeeze factor now: the HUD's own shape (touch::HudAspect, bawaan 4:3; layout.toml hud_aspect) over the frame's shape in a match,
 // else 1. Menus and loading screens keep the whole frame.
 float HudSqueezeFactor() {
-    if (!game::MatchRenderTweaks()) return 1.0f;
-    const float a = game::Aspect();
-    const float h = touch::HudAspect();
-    return a > h * 1.005f ? h / a : 1.0f;
+    // 0.1.45 (permintaan pengguna: HUD, menu dan sisanya ikut widescreen): berlaku di menu dan pertandingan, tidak lagi lewat
+    // MatchRenderTweaks (trik NBA lain tetap mati). Mati bila layout.toml hud_aspect >= bentuk bingkai (mis. 2.5).
+    return touch::HudSqueeze();
 }
 
 // the game's 2D layer leaves oPos.w at 0: screen space, drawn with w = 1 as XYZRHW is
@@ -4239,7 +4238,7 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
         if (c.ext[1] > 0) n_flag++;
         const auto now = std::chrono::steady_clock::now();
         if (now >= next) {
-            if (next.time_since_epoch().count() && game::InMatch())
+            if (next.time_since_epoch().count() && c.ext[0] < 1.0f)
                 hudlog::Line("hudk: k=%.3f aspek=%.3f hud=%.3f draw=%u di4:3=%u xrhw=%u tanpa_depth=%u surf=%ux%u", double(c.ext[0]), double(game::Aspect()), double(touch::HudAspect()),
                              n_all, n_43, n_xrhw, n_flag, size.w, size.h);
             n_all = n_43 = n_xrhw = n_flag = 0;
