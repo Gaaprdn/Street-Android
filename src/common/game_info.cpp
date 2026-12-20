@@ -108,6 +108,7 @@ const app::GameInfo app::kGame = {
                 {"audio_output", nullptr, &game::Opt().audio_output},
                 {"vibration", nullptr, &game::Opt().vibration},  // 0.1.22
                 {"aspect_ratio", nullptr, &game::Opt().aspect_ratio},
+                {"video_fill", nullptr, &game::Opt().video_fill},  // 0.1.47
                 {"color_style", nullptr, &game::Opt().color_style},
                 {"res_level", nullptr, &game::Opt().res_level}},
     .load = game::Load,

@@ -359,7 +359,7 @@ void Changed() {
 }
 
 enum RowId { kRenderResolution, kMaxFps, kVsync, kFpsOverlay, kAudioOutput, kLanguage,
-             kTouchOpacity, kTouchSize, kTouchEdit, kCheckUpdates, kReportBug, kAspectRatio,
+             kTouchOpacity, kTouchSize, kTouchEdit, kCheckUpdates, kReportBug, kAspectRatio, kVideoFill,
              kStickMode, kMatchLook, kSceneButtons, kControlTheme, kThemeUploadAttack, kThemeUploadDefend, kThemeUploadDpad, kThemeExample,
              kCheatNos, kCheatSpeedbreaker, kCheatCash, kCheatNoPolice, kCheatUnlockAll,
              kVibration, kHudLog, kGpuLog, kPerfLog, kHudSkip, kCheatDragShift, kCheatNoTraffic,
@@ -375,6 +375,7 @@ constexpr Row kGraphicsRows[] = {
     {Kind::Value, kGraphicsQuality, "GRAPHICS QUALITY"},
     {Kind::Value, kRenderResolution, "RESOLUTION"},
     {Kind::Value, kAspectRatio, "INTERFACE WIDTH"},
+    {Kind::Value, kVideoFill, "VIDEO FILL"},
     {Kind::Value, kColorStyle, "COLOR STYLE"},
     {Kind::Heading, -1, "PERFORMANCE"},
 #ifndef __ANDROID__  // Android always presents FIFO (WantFifo), the switch would do nothing there
@@ -601,6 +602,18 @@ bool StepDisplayRow(int id, int step, Settings& s, char (&text)[64]) {
                 o.aspect_ratio = game::kAspects[i].code;
             }
             std::snprintf(text, sizeof(text), "%s", game::kAspects[i].name);
+            return true;
+        }
+        case kVideoFill: {
+            // 0.1.47: 0 (ORIGINAL, black bars at the sides), 25, 50, 75, 100 (the whole frame, zoom and stretch together)
+            uint32_t v = std::min(o.video_fill, 100u);
+            int i = int((v + 12) / 25);
+            if (step) {
+                i = StepIndex(i, step, 5);
+                o.video_fill = uint32_t(i) * 25;
+            }
+            if (i == 0) std::snprintf(text, sizeof(text), "ORIGINAL");
+            else std::snprintf(text, sizeof(text), "%d%%", i * 25);
             return true;
         }
         case kMaxFps: {

@@ -42,4 +42,7 @@ inline float Aspect() {
     return ScreenAspect();
 }
 
+// 0.1.47: VIDEO FILL 0..1 (options video_fill 0..100, steps of 25)
+inline float VideoFill() { return std::clamp(float(Opt().video_fill), 0.0f, 100.0f) / 100.0f; }
+
 }  // namespace game

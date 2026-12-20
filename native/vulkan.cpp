@@ -616,7 +616,8 @@ std::string HudSqueeze(std::string src, bool always2d) {
                 std::string("    precise float4 p = oPos;\n    bool scr2d = ") + (always2d ? "true" : "(oPos.w == 0 || (ext.y > 0 && oPos.w == 1))") + ";\n");
     ReplaceOnce(src, "    q.y = 1 - p.y * 2 / surf.y;\n",
                 "    q.y = 1 - p.y * 2 / surf.y;\n"
-                "    if (ext.x > 0 && ext.x < 1 && scr2d && abs(surf.x * 3 - surf.y * 4) < 1 && p.x > surf.x * 0.004 && p.x < surf.x * 0.996) q.x *= ext.x;\n");
+                "    if (ext.w > 0 && scr2d && abs(surf.x * 3 - surf.y * 4) < 1) { q.x *= ext.w; q.y *= ext.z; }\n"
+                "    else if (ext.x > 0 && ext.x < 1 && scr2d && abs(surf.x * 3 - surf.y * 4) < 1 && p.x > surf.x * 0.004 && p.x < surf.x * 0.996) q.x *= ext.x;\n");
     return src;
 }
 
@@ -625,7 +626,8 @@ std::string HudSqueeze(std::string src, bool always2d) {
 // tanpa depth test/write (ext.y), proyeksi ortografis (w = 1), target 4:3, dan titiknya tidak di tepi (|x| < 0,992 w) supaya fade dan latar tetap penuh.
 std::string HudSqueezeClip(std::string src) {
     ReplaceOnce(src, "    o.pos = cp;\n",
-                "    if (ext.x > 0 && ext.x < 1 && ext.y > 0 && abs(cp.w - 1) < 1e-4 && abs(surf.x * 3 - surf.y * 4) < 1 && abs(cp.x) < 0.992 * cp.w) cp.x *= ext.x;\n"
+                "    if (ext.w > 0 && abs(cp.w - 1) < 1e-4 && abs(surf.x * 3 - surf.y * 4) < 1) { cp.x *= ext.w; cp.y *= ext.z; }\n"
+                "    else if (ext.x > 0 && ext.x < 1 && ext.y > 0 && abs(cp.w - 1) < 1e-4 && abs(surf.x * 3 - surf.y * 4) < 1 && abs(cp.x) < 0.992 * cp.w) cp.x *= ext.x;\n"
                 "    o.pos = cp;\n");
     return src;
 }
@@ -804,7 +806,7 @@ void EnsureProgramHash(const State& s) {
 constexpr uint64_t kDeclarationSalt = 0x10000;
 constexpr uint64_t kPretransformedSalt = 0x5A5A;
 constexpr uint64_t kPointsSalt = 0x9017;
-constexpr uint64_t kHudSqueezeSalt = 0x4855443434ull;  // 0.1.4: vertex shaders with the HUD squeeze (now also the fixed function ortho path)
+constexpr uint64_t kHudSqueezeSalt = 0x4855443435ull;  // 0.1.4: vertex shaders with the HUD squeeze (now also the fixed function ortho path)
 constexpr uint64_t kPixelKeySalt = 0x9E3779B97F4A7C15ull;
 
 uint64_t VertexKey(const State& s, const Assembled& a, const DrawShaders& sh) {
@@ -4231,6 +4233,25 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
     // 0.1.46: TERUKUR di hud_diag.log 0.1.45 (match dan menu): tanpa_depth=0 di SEMUA draw, jadi FIFA menggambar 2D-nya dengan depth test
     // menyala (HUD tidak pernah lolos syarat lama). Kini cukup tanpa depth WRITE; w tepat 1 (ortografis) tetap syarat di shader.
     c.ext[1] = c.ext[0] < 1.0f && !k.zwrite ? 1.0f : 0.0f;
+    // 0.1.47 VIDEO FILL: a draw that samples a YUY2/UYVY texture of movie size is the game's movie quad. It is shown at its own shape
+    // (squeezed by ext.x like the rest of the 2D) and, with VIDEO FILL, grown about the centre toward the whole frame: ext.w the x scale,
+    // ext.z the y scale (0 = off). Movie quad measured from a 0.1.45 screenshot (640x448 movie): 75% of the 4:3 frame wide, 70% high (DUGAAN
+    // for the other movies); the growth splits the way to the frame evenly between zoom (both axes) and stretch (x only), the geometric way.
+    if (const float fill = game::VideoFill(); fill > 0.0f && size.w * 3 == size.h * 4) {
+        for (int i = 0; i < 4; i++) {
+            TextureDesc d;
+            if (!s.textures[size_t(i)] || !Describe(s.textures[size_t(i)], d) || (d.format != 0x24 && d.format != 0x25) || d.width < 320) continue;
+            const float kx = c.ext[0] < 1.0f ? c.ext[0] : 1.0f;  // the movie's width as the frame's share, as shown now
+            const float mx_cover = 1.0f / (0.75f * kx), my_cover = 1.0f / 0.70f;
+            const float zoom_full = std::max(1.0f, std::sqrt(mx_cover * my_cover));
+            const float stretch_full = std::max(1.0f, mx_cover / zoom_full);
+            const float zoom = std::pow(zoom_full, fill), stretch = std::pow(stretch_full, fill);
+            c.ext[1] = 1.0f;
+            c.ext[2] = zoom;                 // y
+            c.ext[3] = kx * zoom * stretch;  // x
+            break;
+        }
+    }
     {   // hud_diag.log, every 2 s in a match: how many draws the squeeze could touch (hudlog::On() is off in this build; Line still writes)
         static uint32_t n_all = 0, n_43 = 0, n_xrhw = 0, n_flag = 0, n_zen = 0, n_zw = 0;
         static std::chrono::steady_clock::time_point next{};

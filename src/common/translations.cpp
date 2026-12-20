@@ -39,6 +39,7 @@ constexpr Entry kEntries[] = {
     {"MAX FRAME RATE", {u"Images par seconde max.", u"Max. Bildrate", u"Frame rate massimo", u"Fotogramas por segundo máx.", u"Frame rate maks."}},
     {"ASPECT RATIO", {{}, {}, {}, {}, u"Rasio aspek"}},
     {"GAME RESOLUTION", {{}, {}, {}, {}, u"Resolusi game"}},
+    {"VIDEO FILL", {{}, {}, {}, {}, u"Isi layar video"}},
     {"INTERFACE WIDTH", {{}, {}, {}, {}, u"Lebar antarmuka"}},
     {"GAME FPS", {{}, {}, {}, {}, u"FPS game"}},
     {"GRAPHICS QUALITY", {{}, {}, {}, {}, u"Kualitas grafis"}},

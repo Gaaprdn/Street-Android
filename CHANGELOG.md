@@ -1,3 +1,9 @@
+## 0.1.47 (Beta, belum dirilis)
+
+- VIDEO FILL (pengaturan GRAPHICS, di bawah INTERFACE WIDTH; disimpan `video_fill` 0 sampai 100, langkah 25): video (FMV) tampil di tengah dengan bar hitam kiri-kanan; kini bisa diperbesar ke seluruh bingkai. Zoom (kedua sumbu, atas-bawah terpotong) dan regang (hanya lebar) digabung dengan porsi sama (rata-rata geometrik), jadi 100% di layar 20:9 sekitar zoom 1,8x dan regang 1,25x. ORIGINAL (0) sama seperti sebelumnya.
+- Cara kerja: `native/vulkan.cpp` mengenali draw yang membaca tekstur YUY2/UYVY selebar >= 320 sebagai kuad video dan mengirim skala x/y lewat `DrawConstants::ext.w/.z`; shader (`HudSqueeze`, `HudSqueezeClip`) menskalakan x dan y klip di sekitar tengah. Garam shader dinaikkan (`kHudSqueezeSalt`).
+- DUGAAN/BELUM DIUJI: ukuran kuad video (75% lebar dan 70% tinggi bingkai 4:3) diukur dari satu screenshot video 640x448; video lain (704x480, logo EA) mungkin sedikit meleset sehingga 100% belum tepat memenuhi layar. Menu TIDAK diberi bar hitam (permintaan pengguna): tetap memakai pemampatan HUD dari 0.1.45/0.1.46.
+
 ## 0.1.46 (Beta, belum dirilis)
 
 - Tahap 7c (perbaikan): `native/vulkan.cpp` `DrawConstants::ext.y` kini menyala bila faktor < 1 dan depth WRITE mati (sebelumnya juga menuntut depth TEST mati). TERUKUR dari hud_diag.log 0.1.45: `tanpa_depth=0` dan `xrhw=0` pada semua draw di menu dan match, jadi tidak ada draw HUD yang lolos dan HUD tetap melebar penuh (cocok dengan screenshot).

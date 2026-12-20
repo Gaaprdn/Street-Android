@@ -38,6 +38,7 @@ struct Options {
     // FPS OVERLAY (settings, GRAPHICS; 0.2.0.devbug18, OFF added in devbug20): 0 FIFA STREET (the picture panel, the old FPS COUNTER),
     // 1 SIMPLE (one line at top centre: *60 - Cpu 70% - Gpu 70% - 47deg, the numbers coloured), 2 OFF (the default, as the old counter was)
     uint32_t fps_overlay = 2;
+    uint32_t video_fill = 0;      // 0.1.47: VIDEO FILL, 0 to 100 percent: how far the movies (FMV) grow from their own shape toward the whole frame (zoom and stretch together); 0 = as before
     uint32_t aspect_ratio = 133;  // the frame's shape in hundredths (133 is 4:3), 0 the whole screen; common/aspect.h
     // RESOLUTION: one level (kResOriginal ... kResNative), the 3D is drawn at the level's lines (no upscale pass)
     uint32_t res_level = 3;  // kRes720
