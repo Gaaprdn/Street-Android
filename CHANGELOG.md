@@ -1,3 +1,7 @@
+## 0.1.37 (Beta, belum dirilis)
+
+- Tahap 2 (build pertama): workflow `build` dari XBE FIFA berhasil (`BUILD SUCCESSFUL`, APK release jadi). Rekompilasi: 14575 fungsi, 855378 instruksi. XDK terukur 5849 untuk semua library (XAPILIB, D3D8, XGRAPHC, DSOUND, XBOXKRNL, LIBCMT), jadi `layout.toml` SDK tidak diubah. `check_symbols.py`: 13 simbol wajib masih 0 (bahan tahap 3). Tidak ada perubahan perilaku aplikasi.
+
 ## 0.1.36 (Beta, belum dirilis)
 
 - Tahap 1 (netralkan kode NBA): tidak ada lagi akses alamat NBA yang berjalan. Hook `NbaProjAspect` (0x2239F0) dihapus dari `tools/game_hooks.toml` dan `camera_widen.cpp` tinggal `WidenAspect()` kosong; `OVERRIDES` di `tools/ensure_symbols.py` dikosongkan (semua alamat NBA, nilai 0 sampai tahap 3); `possession_log.cpp` tidak lagi membaca 0x46701C, 0x45DC20, 0x45DD9C, 0x44CE50, 0x44CE58; `match_state.cpp` tidak lagi mendeteksi pertandingan lewat Enviro.ast/ldscreen.viv; `text_patch.cpp` tidak lagi mendeteksi menu pause lewat ovl.viv@8889088.

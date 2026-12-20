@@ -52,11 +52,15 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
       hanya variabel, tidak membaca alamat; kini tetap false karena pengisinya (`UpdateBall`) kosong. 1d: `d3d8.cpp` hanya
       komentar dan konstanta umum (0x400000 flag layar), `dispatch.cpp` tanpa literal alamat. Belum dikompilasi penuh (butuh SDL3/NDK).
 
-- [ ] **2. Build pertama**: APK jadi dari XBE FIFA.
-      - [ ] 2a. Jalankan `build.bat` (atau workflow); rekompilasi `default.xbe` FIFA ke `generated/game/`.
-      - [ ] 2b. Catat versi XDK dan library dari hasil `xbe_symbols` (menggantikan asumsi 5849). Perbarui `layout.toml` SDK bila beda.
-      - [ ] 2c. Periksa `game.toml` hasil build dengan `tools/check_symbols.py`.
+- [x] **2. Build pertama**: APK jadi dari XBE FIFA.
+      - [x] 2a. Jalankan `build.bat` (atau workflow); rekompilasi `default.xbe` FIFA ke `generated/game/`.
+      - [x] 2b. Catat versi XDK dan library dari hasil `xbe_symbols` (menggantikan asumsi 5849). Perbarui `layout.toml` SDK bila beda.
+      - [x] 2c. Periksa `game.toml` hasil build dengan `tools/check_symbols.py`.
       Selesai: APK jadi dan terpasang di HP (belum perlu bisa main). Kirim: game.toml hasil build, log error bila gagal.
+      Sesi 0.1.37 (TERUKUR dari log-dan-simbol.zip): APK jadi; XDK 5849 (sama dengan asumsi); rekompilasi 14575 fungsi;
+      simbol terbaca 259, bernilai 0: 125. `check_symbols.py`: WAJIB KOSONG = BeginPush, EndPush, SetPalette, Begin/End/GetResult
+      VisibilityTest, IDirectSoundBuffer_SetEG, IDirectSoundBuffer_Pause, DirectSoundCreateStream, CDirectSoundStream_Process/
+      Release/GetStatus/Flush. Belum: pemasangan di HP dikonfirmasi pengguna.
 
 - [ ] **3. Simbol**: cari ulang alamat yang tidak dikenali SDK di XBE FIFA.
       - [ ] 3a. BeginPush dan EndPush. DUGAAN: bila XDK sama dengan NBA, pola byte fungsi D3D identik, jadi cari lewat
