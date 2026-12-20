@@ -1,3 +1,9 @@
+## 0.1.46 (Beta, belum dirilis)
+
+- Tahap 7c (perbaikan): `native/vulkan.cpp` `DrawConstants::ext.y` kini menyala bila faktor < 1 dan depth WRITE mati (sebelumnya juga menuntut depth TEST mati). TERUKUR dari hud_diag.log 0.1.45: `tanpa_depth=0` dan `xrhw=0` pada semua draw di menu dan match, jadi tidak ada draw HUD yang lolos dan HUD tetap melebar penuh (cocok dengan screenshot).
+- Baris `hudk:` menambah `zen=` dan `zwrite=` (jumlah draw dengan depth test / depth write menyala dalam 2 dtk) untuk memeriksa dugaan di atas.
+- DUGAAN/BELUM DIUJI: HUD FIFA memakai proyeksi ortografis (w tepat 1) lewat program vertex atau fixed-function dengan depth write mati. Bila HUD masih melebar, kirim baris `hudk:` baru: zwrite mendekati `draw` berarti syarat depth harus dilepas sepenuhnya; zen/zwrite kecil berarti HUD tidak ortografis w=1 dan perlu penelusuran program vertex.
+
 ## 0.1.45 (Beta, belum dirilis)
 
 - Tahap 7c (HUD dan menu widescreen): lapisan 2D game (HUD pertandingan dan menu) kini dimampatkan ke tengah supaya bentuknya tetap 4:3 saat bingkai dilebarkan; latar dan lapisan layar penuh (titik di tepi) tetap penuh. Sebelumnya mekanisme ini (`HudSqueeze` di `native/vulkan.cpp`) mati karena terkunci di `MatchRenderTweaks()`; kini faktornya `touch::HudSqueeze()` (= bentuk HUD `hud_aspect` dibagi bentuk bingkai, 1 = mati), berlaku di menu dan match. Trik render NBA lain (potong render target, refleksi, tabel FX, HudPhase) tetap mati.

@@ -4228,20 +4228,24 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
     FillSurfaceConstants(s, size, c);
     c.ext[0] = HudSqueezeFactor();
     // an orthographic 2D program (w = 1) counts as HUD only without depth test and write: the 3D never draws so
-    c.ext[1] = c.ext[0] < 1.0f && !k.zen && !k.zwrite ? 1.0f : 0.0f;
+    // 0.1.46: TERUKUR di hud_diag.log 0.1.45 (match dan menu): tanpa_depth=0 di SEMUA draw, jadi FIFA menggambar 2D-nya dengan depth test
+    // menyala (HUD tidak pernah lolos syarat lama). Kini cukup tanpa depth WRITE; w tepat 1 (ortografis) tetap syarat di shader.
+    c.ext[1] = c.ext[0] < 1.0f && !k.zwrite ? 1.0f : 0.0f;
     {   // hud_diag.log, every 2 s in a match: how many draws the squeeze could touch (hudlog::On() is off in this build; Line still writes)
-        static uint32_t n_all = 0, n_43 = 0, n_xrhw = 0, n_flag = 0;
+        static uint32_t n_all = 0, n_43 = 0, n_xrhw = 0, n_flag = 0, n_zen = 0, n_zw = 0;
         static std::chrono::steady_clock::time_point next{};
         n_all++;
         if (std::abs(size.w * 3.0f - size.h * 4.0f) < 1) n_43++;
         if (a.pretransformed) n_xrhw++;
         if (c.ext[1] > 0) n_flag++;
+        if (k.zen) n_zen++;
+        if (k.zwrite) n_zw++;
         const auto now = std::chrono::steady_clock::now();
         if (now >= next) {
             if (next.time_since_epoch().count() && c.ext[0] < 1.0f)
-                hudlog::Line("hudk: k=%.3f aspek=%.3f hud=%.3f draw=%u di4:3=%u xrhw=%u tanpa_depth=%u surf=%ux%u", double(c.ext[0]), double(game::Aspect()), double(touch::HudAspect()),
-                             n_all, n_43, n_xrhw, n_flag, size.w, size.h);
-            n_all = n_43 = n_xrhw = n_flag = 0;
+                hudlog::Line("hudk: k=%.3f aspek=%.3f hud=%.3f draw=%u di4:3=%u xrhw=%u tanpa_depth=%u zen=%u zwrite=%u surf=%ux%u", double(c.ext[0]), double(game::Aspect()), double(touch::HudAspect()),
+                             n_all, n_43, n_xrhw, n_flag, n_zen, n_zw, size.w, size.h);
+            n_all = n_43 = n_xrhw = n_flag = n_zen = n_zw = 0;
             next = now + std::chrono::seconds(2);
         }
     }

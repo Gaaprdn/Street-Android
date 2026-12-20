@@ -111,6 +111,7 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
       Sesi 0.1.44 (dikerjakan, MENUNGGU konfirmasi di HP): tanpa hook; `WidenAspect` menulis aspek bingkai ke float 0x289CCC/0x289CC8 (getter 0xD73F0). Syarat: INTERFACE WIDTH = FULL SCREEN.
       - [ ] 7c. Scoreboard/HUD 4:3 (`HudSqueeze`, `hud_aspect` di `layout.toml`); cek `MarkDirty` pada lock `NOOVERWRITE` untuk font.
       Sesi 0.1.45 (dikerjakan, MENUNGGU konfirmasi di HP): pemampatan aktif di menu dan match (`touch::HudSqueeze`), sentuhan menu dikoreksi. Kirim: screenshot menu dan match, baris `hudk:`.
+            Sesi 0.1.46 (dikerjakan, MENUNGGU konfirmasi di HP): log 0.1.45 menunjukkan tidak ada draw yang lolos syarat (`xrhw=0`, `tanpa_depth=0`), HUD tetap melebar; syarat depth dilonggarkan. Kirim: screenshot match dan baris `hudk:` (kini dengan zen/zwrite).
       - [ ] 7d. Uji alpha/blend dan palet P8 bila ada tekstur salah.
       Selesai: pertandingan terlihat benar di HP. Kirim: screenshot, hud_diag.log (baris `hudk:`).
 
