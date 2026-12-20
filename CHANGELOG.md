@@ -1,3 +1,9 @@
+## 0.1.48 (Beta, belum dirilis)
+
+- Menu depan, layar lisensi, logo dan layar non-pertandingan lain: TERUKUR dari 5 screenshot 0.1.47 masih melebar (teks, bendera, tombol), walau `hud_diag.log` 0.1.47 menunjukkan sebagian draw lolos syarat. Penyebab dugaan: teks dan ikon menu menulis depth, jadi tidak lolos syarat depth write mati. Perbaikan: di luar pertandingan (`InMatch()` false) `ext.y = 2` memampatkan SEMUA draw 2D di target 4:3 (titik di tepi tetap penuh, jadi latar tetap memenuhi layar, tanpa bar hitam). Di dalam pertandingan aturan 0.1.46 (depth write mati) tetap.
+- VIDEO FILL (permintaan pengguna: video terpotong, perbanyak regang): kotak video kini DIUKUR dari vertex draw-nya (`PositionBox`), bukan angka tetap 75%/70%; bila gagal, tebakan dari ukuran tekstur (704x480 = penuh bingkai). Zoom dikurangi jadi cukup untuk memenuhi tinggi ditambah 8%, sisa lebar lewat regang (di layar 20:9 sekitar zoom 1,1 sampai 1,5 dan regang 1,4 sampai 1,5 pada 100%, tergantung video).
+- Log baru `film:` tiap 2 dtk saat video dengan VIDEO FILL > 0: ukuran tekstur, kotak terukur atau tebakan, zoom, regang.
+
 ## 0.1.47 (Beta, belum dirilis)
 
 - VIDEO FILL (pengaturan GRAPHICS, di bawah INTERFACE WIDTH; disimpan `video_fill` 0 sampai 100, langkah 25): video (FMV) tampil di tengah dengan bar hitam kiri-kanan; kini bisa diperbesar ke seluruh bingkai. Zoom (kedua sumbu, atas-bawah terpotong) dan regang (hanya lebar) digabung dengan porsi sama (rata-rata geometrik), jadi 100% di layar 20:9 sekitar zoom 1,8x dan regang 1,25x. ORIGINAL (0) sama seperti sebelumnya.

@@ -602,6 +602,37 @@ struct GuestExtent {
 
 // ---- what the console's state asks of a draw
 
+// 0.1.48: the screen-space box of a draw's first input register (v0, the position), for the movie quad: false when it cannot be read as
+// floats or does not look like screen pixels. Converted vertices are float4 per register; raw ones are read at the element's format.
+bool PositionBox(const Assembled& a, float& x0, float& x1, float& y0, float& y1) {
+    if (!(a.regs & 1) || !a.vertex_count || a.vertex_count > 64) return false;
+    x0 = y0 = 1e30f;
+    x1 = y1 = -1e30f;
+    const uint32_t nregs = uint32_t(__builtin_popcount(a.regs));
+    for (uint32_t v = 0; v < a.vertex_count; v++) {
+        float px, py;
+        if (!a.vertices.empty()) {
+            if ((size_t(v) * nregs + 1) * 4 > a.vertices.size()) return false;
+            px = a.vertices[size_t(v) * nregs * 4];
+            py = a.vertices[size_t(v) * nregs * 4 + 1];
+        } else {
+            const VertexElement& e = a.elements[0];
+            if (e.format != 2 && e.format != 6 && e.format != 16) return false;  // R32G32B32A32 / R32G32B32 / R32G32 float
+            if (e.buffer >= a.buffer_count) return false;
+            const VertexBuffer& b = a.buffers[e.buffer];
+            if (!b.src || size_t(v) * b.stride + e.offset + 8 > b.bytes) return false;
+            float f[2];
+            std::memcpy(f, b.src + size_t(v) * b.stride + e.offset, 8);
+            px = f[0];
+            py = f[1];
+        }
+        if (!std::isfinite(px) || !std::isfinite(py)) return false;
+        x0 = std::min(x0, px); x1 = std::max(x1, px);
+        y0 = std::min(y0, py); y1 = std::max(y1, py);
+    }
+    return true;
+}
+
 void ReplaceOnce(std::string& src, const std::string& from, const std::string& to) {
     size_t at = src.find(from);
     if (at != std::string::npos) src.replace(at, from.size(), to);
@@ -613,7 +644,7 @@ void ReplaceOnce(std::string& src, const std::string& from, const std::string& t
 // Not for targets that are not 4:3 (shadow maps, cubes). always2d: the draw is XYZRHW (every vertex is screen space).
 std::string HudSqueeze(std::string src, bool always2d) {
     ReplaceOnce(src, "    precise float4 p = oPos;\n",
-                std::string("    precise float4 p = oPos;\n    bool scr2d = ") + (always2d ? "true" : "(oPos.w == 0 || (ext.y > 0 && oPos.w == 1))") + ";\n");
+                std::string("    precise float4 p = oPos;\n    bool scr2d = ") + (always2d ? "true" : "(ext.y > 1.5 || oPos.w == 0 || (ext.y > 0 && oPos.w == 1))") + ";\n");
     ReplaceOnce(src, "    q.y = 1 - p.y * 2 / surf.y;\n",
                 "    q.y = 1 - p.y * 2 / surf.y;\n"
                 "    if (ext.w > 0 && scr2d && abs(surf.x * 3 - surf.y * 4) < 1) { q.x *= ext.w; q.y *= ext.z; }\n"
@@ -626,8 +657,8 @@ std::string HudSqueeze(std::string src, bool always2d) {
 // tanpa depth test/write (ext.y), proyeksi ortografis (w = 1), target 4:3, dan titiknya tidak di tepi (|x| < 0,992 w) supaya fade dan latar tetap penuh.
 std::string HudSqueezeClip(std::string src) {
     ReplaceOnce(src, "    o.pos = cp;\n",
-                "    if (ext.w > 0 && abs(cp.w - 1) < 1e-4 && abs(surf.x * 3 - surf.y * 4) < 1) { cp.x *= ext.w; cp.y *= ext.z; }\n"
-                "    else if (ext.x > 0 && ext.x < 1 && ext.y > 0 && abs(cp.w - 1) < 1e-4 && abs(surf.x * 3 - surf.y * 4) < 1 && abs(cp.x) < 0.992 * cp.w) cp.x *= ext.x;\n"
+                "    if (ext.w > 0 && (ext.y > 1.5 || abs(cp.w - 1) < 1e-4) && abs(surf.x * 3 - surf.y * 4) < 1) { cp.x *= ext.w; cp.y *= ext.z; }\n"
+                "    else if (ext.x > 0 && ext.x < 1 && ext.y > 0 && (ext.y > 1.5 || abs(cp.w - 1) < 1e-4) && abs(surf.x * 3 - surf.y * 4) < 1 && abs(cp.x) < 0.992 * cp.w) cp.x *= ext.x;\n"
                 "    o.pos = cp;\n");
     return src;
 }
@@ -806,7 +837,7 @@ void EnsureProgramHash(const State& s) {
 constexpr uint64_t kDeclarationSalt = 0x10000;
 constexpr uint64_t kPretransformedSalt = 0x5A5A;
 constexpr uint64_t kPointsSalt = 0x9017;
-constexpr uint64_t kHudSqueezeSalt = 0x4855443435ull;  // 0.1.4: vertex shaders with the HUD squeeze (now also the fixed function ortho path)
+constexpr uint64_t kHudSqueezeSalt = 0x4855443436ull;  // 0.1.4: vertex shaders with the HUD squeeze (now also the fixed function ortho path)
 constexpr uint64_t kPixelKeySalt = 0x9E3779B97F4A7C15ull;
 
 uint64_t VertexKey(const State& s, const Assembled& a, const DrawShaders& sh) {
@@ -4233,22 +4264,45 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
     // 0.1.46: TERUKUR di hud_diag.log 0.1.45 (match dan menu): tanpa_depth=0 di SEMUA draw, jadi FIFA menggambar 2D-nya dengan depth test
     // menyala (HUD tidak pernah lolos syarat lama). Kini cukup tanpa depth WRITE; w tepat 1 (ortografis) tetap syarat di shader.
     c.ext[1] = c.ext[0] < 1.0f && !k.zwrite ? 1.0f : 0.0f;
-    // 0.1.47 VIDEO FILL: a draw that samples a YUY2/UYVY texture of movie size is the game's movie quad. It is shown at its own shape
+    // 0.1.48: TERUKUR di screenshot 0.1.47: menu, layar lisensi dan logo masih melebar walau sepertiga draw lolos syarat di atas (teks menu
+    // menulis depth). Di luar pertandingan semua draw di target 4:3 adalah lapisan 2D, jadi ext.y = 2 memampatkan semuanya (kecuali titik di tepi).
+    if (c.ext[0] < 1.0f && !game::InMatch()) c.ext[1] = 2.0f;
+    // 0.1.47/0.1.48 VIDEO FILL: a draw that samples a YUY2/UYVY texture of movie size is the game's movie quad. It is shown at its own shape
     // (squeezed by ext.x like the rest of the 2D) and, with VIDEO FILL, grown about the centre toward the whole frame: ext.w the x scale,
-    // ext.z the y scale (0 = off). Movie quad measured from a 0.1.45 screenshot (640x448 movie): 75% of the 4:3 frame wide, 70% high (DUGAAN
-    // for the other movies); the growth splits the way to the frame evenly between zoom (both axes) and stretch (x only), the geometric way.
+    // ext.z the y scale (0 = off). The quad's box is read from the draw's own vertices (PositionBox); when that fails, from the texture:
+    // 704x480 (the logo movie) fills the frame, others 75% x 70% (measured once, 640x448). Growth: just enough zoom (both axes) to
+    // fill the height, plus 8%, the rest of the width by stretch (x only), the geometric way for 0 to 100%.
     if (const float fill = game::VideoFill(); fill > 0.0f && size.w * 3 == size.h * 4) {
         for (int i = 0; i < 4; i++) {
             TextureDesc d;
             if (!s.textures[size_t(i)] || !Describe(s.textures[size_t(i)], d) || (d.format != 0x24 && d.format != 0x25) || d.width < 320) continue;
+            float fw = d.width >= 704 ? 1.0f : 0.75f, fh = d.height >= 480 ? 1.0f : 0.70f;
+            float bx0 = 0, bx1 = 0, by0 = 0, by1 = 0;
+            bool measured = false;
+            if (PositionBox(a, bx0, bx1, by0, by1)) {
+                const float mw = (bx1 - bx0) / float(size.w), mh = (by1 - by0) / float(size.h);
+                if (mw >= 0.2f && mw <= 1.02f && mh >= 0.2f && mh <= 1.02f && bx0 > -float(size.w) * 0.02f && by0 > -float(size.h) * 0.02f) {
+                    fw = std::min(mw, 1.0f);
+                    fh = std::min(mh, 1.0f);
+                    measured = true;
+                }
+            }
             const float kx = c.ext[0] < 1.0f ? c.ext[0] : 1.0f;  // the movie's width as the frame's share, as shown now
-            const float mx_cover = 1.0f / (0.75f * kx), my_cover = 1.0f / 0.70f;
-            const float zoom_full = std::max(1.0f, std::sqrt(mx_cover * my_cover));
+            const float mx_cover = 1.0f / (fw * kx), my_cover = 1.0f / fh;
+            const float zoom_full = std::max(1.0f, my_cover * 1.08f);
             const float stretch_full = std::max(1.0f, mx_cover / zoom_full);
             const float zoom = std::pow(zoom_full, fill), stretch = std::pow(stretch_full, fill);
-            c.ext[1] = 1.0f;
+            c.ext[1] = std::max(c.ext[1], 1.0f);
             c.ext[2] = zoom;                 // y
             c.ext[3] = kx * zoom * stretch;  // x
+            static std::chrono::steady_clock::time_point next_film{};
+            const auto now = std::chrono::steady_clock::now();
+            if (now >= next_film) {
+                hudlog::Line("film: tex=%ux%u kotak=%s %.0f,%.0f-%.0f,%.0f dipakai=%.3fx%.3f isi=%.2f zoom=%.3f regang=%.3f x=%.3f", d.width, d.height,
+                             measured ? "terukur" : "tebakan", double(bx0), double(by0), double(bx1), double(by1), double(fw), double(fh),
+                             double(fill), double(zoom), double(stretch), double(c.ext[3]));
+                next_film = now + std::chrono::seconds(2);
+            }
             break;
         }
     }
