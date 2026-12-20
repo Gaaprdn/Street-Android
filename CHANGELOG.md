@@ -1,3 +1,21 @@
+## 0.1.42 (Beta, belum dirilis)
+
+- Tahap 7a (versi file): `InMatch()` kini benar dari saat game membuka `D:\DATA\frontend\ingame.big` (mulai memuat pertandingan) sampai membuka `preloadz.big` atau `frontend\feman.big` (kembali ke menu depan). Terukur dari hud_diag.log 0.1.38 (satu sesi). Akibat: kontrol sentuh memakai tampilan match, ikon match tampil, dan binding gamepad kustom aktif di pertandingan.
+- Batasan: menyala sejak layar loading dan tetap menyala di menu jeda (jeda belum terdeteksi, tahap 6b). Tulisan tombol match masih basket sampai 6c.
+- Trik render turunan NBA (pemampatan HUD 4:3, pemotongan render target sekunder, refleksi kubus, tabel FX, HudPhase) dipindah ke `game::MatchRenderTweaks()` yang selalu false, supaya menyalakan `InMatch()` tidak mengubah gambar 3D FIFA yang sudah dikonfirmasi. 7b/7c/7d akan menyalakannya satu per satu setelah diukur.
+
+## 0.1.41 (Beta, belum dirilis)
+
+- Tahap 5 (video dan audio) selesai: pengguna mengonfirmasi video dan audio normal di HP. Hanya dokumen, tidak ada perubahan perilaku aplikasi.
+
+## 0.1.40 (Beta, belum dirilis)
+
+- Tahap 4 (boot) selesai: pengguna mengonfirmasi game masuk lapangan 3D dan bertahan lebih dari 60 detik tanpa crash. Hanya dokumen, tidak ada perubahan perilaku aplikasi.
+
+## 0.1.39 (Beta, belum dirilis)
+
+- Tahap 4a: folder data disc FIFA Street adalah `DATA` (terukur dari hud_diag.log 0.1.38: `D:\DATA\datafile.big`, `database\*.adf`, `AUDIO\...`, `femovies\*.mad`). `HasGameData` (native/game_files.cpp) kini mencari `DATA`, bukan `NFS`; teks pesan di `game_info.cpp` ikut. Dampak: `default.xbe` lepas hanya dianggap game bila folder `DATA` ada di sebelahnya; ISO tidak terpengaruh.
+
 ## 0.1.38 (Beta, belum dirilis)
 
 - Tahap 3 (simbol): `tools/ensure_symbols.py` kini memuat 10 alamat yang dicari tangan di XBE FIFA (SHA-1 739a2fdb...): BeginPush 0x251B80, EndPush 0x251BA0, SetPalette 0x2539B0, Begin/End/GetResult VisibilityTest 0x253B00 / 0x253BA0 / 0x252C30, IsBusy 0x253AD0, `D3D_FvfShader` 0x2638D0, DSOUND SetEG 0x266D40 dan Pause 0x266DF4. Semuanya dari disassembly, tidak ada yang disalin dari NBA.

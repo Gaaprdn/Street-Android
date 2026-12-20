@@ -113,13 +113,13 @@ std::vector<fs::path> AssetFolders() {
 }
 #endif
 
-// the disc's data folder, NFS (ZDIR.BIN and ZZDATA*.BIN), in any case: a copy off a FAT card may be lower case
+// the disc's data folder, DATA (FIFA Street: D:\DATA\datafile.big, database\*.adf, AUDIO\...; measured from hud_diag.log 0.1.38), in any case: a copy off a FAT card may be lower case
 bool HasGameData(const fs::path& dir) {
     std::error_code ec;
     for (auto& e : fs::directory_iterator(dir, ec)) {
         std::string name = e.path().filename().string();
         std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return char(std::toupper(c)); });
-        if (name == "NFS" && e.is_directory(ec)) return true;
+        if (name == "DATA" && e.is_directory(ec)) return true;
     }
     return false;
 }

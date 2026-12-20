@@ -633,7 +633,7 @@ std::string HudSqueezeClip(std::string src) {
 // the squeeze factor now: the HUD's own shape (touch::HudAspect, bawaan 4:3; layout.toml hud_aspect) over the frame's shape in a match,
 // else 1. Menus and loading screens keep the whole frame.
 float HudSqueezeFactor() {
-    if (!game::InMatch()) return 1.0f;
+    if (!game::MatchRenderTweaks()) return 1.0f;
     const float a = game::Aspect();
     const float h = touch::HudAspect();
     return a > h * 1.005f ? h / a : 1.0f;
@@ -4045,7 +4045,7 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
     // reflection map). The 320x240 style effect targets are frame shaped and stay (BLOOM has its own switch). DUGAAN: that every
     // such target in a match is one of those; a face left as it was made (cleared) is sampled as is, so a reflection comes out empty.
     // A cube face is known only once it has been sampled as one (cube_face), so the first frame draws it
-    if (!game::ReflectionsOn() && game::InMatch()) {
+    if (!game::ReflectionsOn() && game::MatchRenderTweaks()) {
         const Target* dst = rt ? rt : ds;
         if (uint64_t(dst->gw) * guest_h_ != uint64_t(dst->gh) * guest_w_ && (dst->cube_face || !game::ShadowsOn() || !dst->shadow_map)) {
             hudlog::Hit(0, "cut-secondary");
@@ -4069,7 +4069,7 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
     }
     hsig = HudSig(s, a, sh, stages, draw_rt_);
     // 2026-12-17: FX TABLE and cut_sig (see ManualCutSig). Needs HUD LOG on (hsig is 0 without it)
-    if (hsig > 0 && game::InMatch()) {
+    if (hsig > 0 && game::MatchRenderTweaks()) {
         static std::unordered_map<int, FxStat> tab;
         static uint64_t since = 0;
         static bool cut_seen = false;
@@ -4135,7 +4135,7 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
     // samples a cube texture and is blended ADDITIVELY (dest ONE) is such a reflection laid over the surface: left out.
     // The same draws are counted by blend (cube_src_dst) so a HUD LOG shows which ones a match has. DUGAAN: that the ground's
     // puddle reflection is such an overlay; a reflection done in the surface's one pass (no blend) is not touched.
-    if (game::InMatch() && draw_rt_ && draw_rt_->gw == guest_w_ && draw_rt_->gh == guest_h_) {
+    if (game::MatchRenderTweaks() && draw_rt_ && draw_rt_->gw == guest_w_ && draw_rt_->gh == guest_h_) {
         bool cube = false;
         for (int i = 0; i < 4; i++)
             if (stages.info[i].kind == kTexCube) cube = true;
@@ -4158,10 +4158,10 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
         TextureDesc td0;
         text_p8 = Describe(s.textures[0], td0) && td0.format == 0x0B;
     }
-    const int phase = text && game::InMatch() ? HudPhase() : 0;
+    const int phase = text && game::MatchRenderTweaks() ? HudPhase() : 0;
     // phase 5 is "as is" except for the depth-only plates, so the cumulative steps below use fx, not phase
     const int fx = phase == 5 ? 0 : phase;
-    if (phase >= 0 && text && game::InMatch()) {
+    if (phase >= 0 && text && game::MatchRenderTweaks()) {
         char key[16];
         std::snprintf(key, sizeof(key), "ph%d_txt", phase);
         hudlog::Count(key);

@@ -88,7 +88,7 @@ const app::GameInfo app::kGame = {
     .settings = "fifastreet.toml",
     .splash = nullptr,
     .missing = L"Put the game in the PrdnID/FifaStreet folder on the phone's storage: its disc image (.iso), or default.xbe "
-               L"with the disc's NFS folder beside it.",
+               L"with the disc's DATA folder beside it.",
     .images = {{"default.xbe", "FifaStreet"}},
     .options = {{"fps_overlay", nullptr, &game::Opt().fps_overlay},
                 {"graphics_quality", nullptr, &game::Opt().graphics_quality},

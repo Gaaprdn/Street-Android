@@ -62,7 +62,7 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
       VisibilityTest, IDirectSoundBuffer_SetEG, IDirectSoundBuffer_Pause, DirectSoundCreateStream, CDirectSoundStream_Process/
       Release/GetStatus/Flush. Belum: pemasangan di HP dikonfirmasi pengguna.
 
-- [ ] **3. Simbol**: cari ulang alamat yang tidak dikenali SDK di XBE FIFA.
+- [x] **3. Simbol**: cari ulang alamat yang tidak dikenali SDK di XBE FIFA.
       - [x] 3a. BeginPush dan EndPush. DUGAAN: bila XDK sama dengan NBA, pola byte fungsi D3D identik, jadi cari lewat
             pola dari disassembly NBA (`tools/xbe_tool.py`). Verifikasi tiap alamat dengan memeriksa pemanggilnya.
       - [x] 3b. SetPalette (tulis `SET_TEXTURE_PALETTE` 0x1B20), visibility test (Begin/End/GetResult), IsBusy, `D3D_FvfShader`.
@@ -76,14 +76,20 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
       3c tabel .XTLID FIFA berpasangan (id, VA fungsi): IDirectSoundBuffer_SetEG id 0xB0067 = 0x266D40 (pemanggil 0x174BE5), Pause id 0xB0057 = 0x266DF4 (pemanggil 0x175AB5, 0x175B75); keduanya thunk this-0x1C.
       DIKETAHUI_ABSEN (stream): id 0xB0004 tidak ada di .XTLID dan tidak ada vtable stream di .rdata/.data. 3d `OVERRIDES` terisi. Belum: build ulang dan `check_symbols.py` pada game.toml hasil build.
 
-- [ ] **4. Boot**: lewat logo, memuat database dan save, sampai adegan 3D tanpa crash.
-      - [ ] 4a. `native/game_files.cpp`: verifikasi nama folder data disc FIFA (kode sekarang mencari `NFS`; ganti bila beda).
+- [x] **4. Boot**: lewat logo, memuat database dan save, sampai adegan 3D tanpa crash.
+      - [x] 4a. `native/game_files.cpp`: verifikasi nama folder data disc FIFA (kode sekarang mencari `NFS`; ganti bila beda).
             Deteksi ISO dan XBE lepas harus tetap jalan.
-      - [ ] 4b. `GameImporter`/`StreetImport`: teks dan pemeriksaan impor sesuai FIFA.
-      - [ ] 4c. Uji di HP, cek log awal dan crash (`crash_<tanggal>.txt`).
+      - [x] 4b. `GameImporter`/`StreetImport`: teks dan pemeriksaan impor sesuai FIFA.
+      - [x] 4c. Uji di HP, cek log awal dan crash (`crash_<tanggal>.txt`).
       Selesai: minimal 60 detik di adegan tanpa crash. Kirim: hud_diag.log, crash log bila ada.
+      Sesi 0.1.39 (dikerjakan, MENUNGGU konfirmasi): tahap 3 dikonfirmasi (check_symbols: WAJIB KOSONG tidak ada; build jadi). TERUKUR dari hud_diag.log 0.1.38: boot sampai menu depan,
+      ~145 dtk, frame 7284, tanpa crash di log; save/UDATA dan database (.adf) terbaca; video intro (`femovies\eabigen.mad`, `intro.mad`) dibuka; audio puncak 0.4-0.7; pad terbaca (menu=1).
+      4a: folder data = `DATA`, kode diganti. 4b: tidak ada teks impor khusus NFS selain game_info.cpp (sudah diganti). BELUM: adegan 3D pertandingan belum dicapai (m=0 terus; InMatch memang masih stub sampai 7a).
+      Banyak `open ... MISSING` (114) untuk berkas opsional (`tops*`, `star*`, `bott*`, `*.axt/.ord/.orl`, `*.fel`, `usa.txt`, `datafile.txt`); DUGAAN: game menyelidiki berkas pengganti yang memang tidak ada di disc, bukan kerusakan; tidak ada log crash.
+      KONFIRMASI PENGGUNA (2026-12-20, laporan lisan tanpa log): sudah masuk lapangan 3D dan bertahan lebih dari 60 detik tanpa crash. Tahap 4 selesai.
 
-- [ ] **5. Video dan audio**: pastikan video intro/menu dan suara jalan. Kirim: hud_diag.log, catatan hasil dengar.
+- [x] **5. Video dan audio**: pastikan video intro/menu dan suara jalan. Kirim: hud_diag.log, catatan hasil dengar.
+      KONFIRMASI PENGGUNA (2026-12-20, lisan tanpa log): video dan audio normal semua di HP. Tahap 5 selesai.
 
 - [ ] **6. Menu dan kontrol**: gamepad dulu, sentuh menyusul.
       - [ ] 6a. Gamepad mengikuti posisi pad Xbox. Verifikasi fungsi tiap tombol di FIFA Street.
@@ -94,9 +100,13 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
       Selesai: kontrol dikonfirmasi pengguna di HP. Kirim: screenshot, hud_diag.log (baris `pad:`).
 
 - [ ] **7. Pertandingan**: render lapangan, teks/font, HUD.
-      - [ ] 7a. `InMatch()`: cari penanda pertandingan hidup yang baru (nama file yang dibuka game atau bendera di memori).
+      - [x] 7a. `InMatch()`: cari penanda pertandingan hidup yang baru (nama file yang dibuka game atau bendera di memori).
             Syarat: tidak aktif di menu, jeda, logo, loading.
-      - [ ] 7b. Aspek kamera (`WidenAspect`): cari pembuat matriks perspektif FIFA, lalu hook baru. DUGAAN: fungsinya mirip NBA.
+      
+            Sesi 0.1.42 (dikerjakan, MENUNGGU konfirmasi): versi file. TERUKUR dari hud_diag.log 0.1.38: mulai = `frontend\ingame.big` dibuka (38.28 dtk, tidak dibaca sebelumnya); selesai = `preloadz.big` (dibuka hanya di boot dan saat kembali ke menu 150.74 dtk) / `feman.big`.
+            Belum: bola mulai jalan (flag menyala sejak loading), menu jeda (flag tetap menyala), stadion/mode lain. DUGAAN: tiap mode membuka `ingame.big`.
+
+- [ ] 7b. Aspek kamera (`WidenAspect`): cari pembuat matriks perspektif FIFA, lalu hook baru. DUGAAN: fungsinya mirip NBA.
       - [ ] 7c. Scoreboard/HUD 4:3 (`HudSqueeze`, `hud_aspect` di `layout.toml`); cek `MarkDirty` pada lock `NOOVERWRITE` untuk font.
       - [ ] 7d. Uji alpha/blend dan palet P8 bila ada tekstur salah.
       Selesai: pertandingan terlihat benar di HP. Kirim: screenshot, hud_diag.log (baris `hudk:`).

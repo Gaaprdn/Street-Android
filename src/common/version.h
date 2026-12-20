@@ -5,9 +5,13 @@
 // CHANGELOG.md. Workflow GitHub membuat rilis v<APP_VERSION> otomatis bila rilis itu belum ada.
 // 2026-12-18 (permintaan pengguna): mulai dari 0.1.0 (Beta), kini 0.1.4; SETIAP update berikutnya menaikkan versi (0.1.1, 0.1.2, ...),
 // update besar menaikkan minor (0.2.0). Setiap kenaikan ditulis di CHANGELOG.md.
-#define APP_VERSION "0.1.38"
+#define APP_VERSION "0.1.42"
 // Label tahap yang ditampilkan di chip versi panel pengaturan ("v0.1.0 (Beta)"); kosongkan ("") saat rilis stabil.
 #define APP_VERSION_STAGE "Beta"
+// 0.1.42 (2026-12-20): tahap 7a (versi file): InMatch() menyala saat frontend\\ingame.big dibuka, mati saat preloadz.big/feman.big dibuka; trik render turunan NBA dipisah ke MatchRenderTweaks() (false) supaya gambar 3D tidak berubah.
+// 0.1.41 (2026-12-20): tahap 5 selesai (dikonfirmasi pengguna: video dan audio normal); hanya dokumen.
+// 0.1.40 (2026-12-20): tahap 4 selesai (dikonfirmasi pengguna: lapangan 3D, >60 dtk, tanpa crash); hanya dokumen.
+// 0.1.39 (2026-12-20): tahap 4a: folder data disc FIFA Street adalah DATA (bukan NFS) di game_files.cpp dan teks game_info.cpp.
 // 0.1.38 (2026-12-20): tahap 3 (simbol): 10 alamat D3D/DSOUND FIFA terukur masuk OVERRIDES di tools/ensure_symbols.py; stream DSOUND terbukti tidak di-link. Perlu rekompilasi (build.bat).
 // 0.1.37 (2026-12-20): tahap 2 selesai (build pertama dari XBE FIFA berhasil, APK jadi); hanya dokumen, tidak ada perubahan perilaku aplikasi.
 // 0.1.36 (2026-12-20): tahap 1: semua hook, override, dan pembacaan memori/file khusus NBA dikosongkan (camera_widen, possession_log, match_state, text_patch, game_hooks.toml, ensure_symbols.py). InMatch() selalu false sampai tahap 7a.
