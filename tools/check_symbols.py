@@ -5,15 +5,17 @@ import re, sys
 WAJIB = ['D3DDevice_BeginPush', 'D3DDevice_EndPush', 'D3DDevice_SetPalette',
          'D3DDevice_BeginVisibilityTest', 'D3DDevice_EndVisibilityTest', 'D3DDevice_GetVisibilityTestResult',
          'IDirectSoundBuffer_SetEG', 'IDirectSoundBuffer_Pause',
-         'DirectSoundCreate', 'DirectSoundCreateBuffer', 'DirectSoundCreateStream', 'DirectSoundDoWork',
+         'DirectSoundCreate', 'DirectSoundCreateBuffer', 'DirectSoundDoWork',
          'IDirectSoundBuffer_Play', 'IDirectSoundBuffer_Stop',
          'IDirectSoundBuffer_SetBufferData', 'IDirectSoundBuffer_SetFrequency',
          'IDirectSoundBuffer_Release', 'IDirectSoundBuffer_GetStatus', 'IDirectSoundBuffer_SetCurrentPosition',
-         'CDirectSoundStream_Process', 'CDirectSoundStream_Release',
-         'CDirectSoundStream_GetStatus', 'CDirectSoundStream_Flush',
-         'D3D_pDevice']
+         'D3DDevice_IsBusy', 'D3D_FvfShader', 'D3D_pDevice']
 # koreksi 2026-12-17: visibility test ADA di image (0x353BB0, 0x353C50, 0x352CE0; dipanggil game di 0x21A179/0x21A19E/0x21A1CE), jadi WAJIB.
 DIKETAHUI_ABSEN = []
+# FIFA Street (tahap 3, 0.1.38): stream DSOUND tidak di-link. Terukur di default.xbe FIFA: id XTLID 0xB0004 (DirectSoundCreateStream)
+# tidak ada, dan tidak ada vtable stream (8 slot ke DSOUND) di .rdata/.data.
+DIKETAHUI_ABSEN += ['DirectSoundCreateStream', 'CDirectSoundStream_Process', 'CDirectSoundStream_Release',
+                    'CDirectSoundStream_GetStatus', 'CDirectSoundStream_Flush']
 # DSOUND: tidak di-link game (terbukti dari tabel .XTLID dan vtable stream di default.xbe, lihat CATATAN_BUG.md 2026-12-17)
 DIKETAHUI_ABSEN += ['IDirectSoundBuffer_Lock', 'IDirectSoundBuffer_Unlock', 'IDirectSoundBuffer_SetVolume',
                     'CDirectSoundStream_SetVolume', 'CDirectSoundStream_Pause']

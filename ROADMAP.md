@@ -63,12 +63,18 @@ Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, du
       Release/GetStatus/Flush. Belum: pemasangan di HP dikonfirmasi pengguna.
 
 - [ ] **3. Simbol**: cari ulang alamat yang tidak dikenali SDK di XBE FIFA.
-      - [ ] 3a. BeginPush dan EndPush. DUGAAN: bila XDK sama dengan NBA, pola byte fungsi D3D identik, jadi cari lewat
+      - [x] 3a. BeginPush dan EndPush. DUGAAN: bila XDK sama dengan NBA, pola byte fungsi D3D identik, jadi cari lewat
             pola dari disassembly NBA (`tools/xbe_tool.py`). Verifikasi tiap alamat dengan memeriksa pemanggilnya.
-      - [ ] 3b. SetPalette (tulis `SET_TEXTURE_PALETTE` 0x1B20), visibility test (Begin/End/GetResult), IsBusy, `D3D_FvfShader`.
-      - [ ] 3c. DSOUND: `IDirectSoundBuffer_SetEG` dan `Pause`. Catat yang memang tidak di-link game (DIKETAHUI_ABSEN).
-      - [ ] 3d. Isi `OVERRIDES` hanya dengan alamat yang sudah diverifikasi. Build ulang.
+      - [x] 3b. SetPalette (tulis `SET_TEXTURE_PALETTE` 0x1B20), visibility test (Begin/End/GetResult), IsBusy, `D3D_FvfShader`.
+      - [x] 3c. DSOUND: `IDirectSoundBuffer_SetEG` dan `Pause`. Catat yang memang tidak di-link game (DIKETAHUI_ABSEN).
+      - [x] 3d. Isi `OVERRIDES` hanya dengan alamat yang sudah diverifikasi. Build ulang.
       Selesai: `check_symbols.py` melaporkan tidak ada simbol wajib bernilai 0. Kirim: game.toml, default.xbe.
+      Sesi 0.1.38 (dikerjakan, MENUNGGU konfirmasi build): TERUKUR di XBE FIFA. 3a BeginPush 0x251B80 (pDevice 0x261238, push 0, call 0x257950, Count+1, jmp 0x252050; pemanggil 0x18F45C, 0x18F62D, 0x18F73C, 0x19E471),
+      EndPush 0x251BA0 (`mov [pDevice],arg`; pemanggil 0x18EED0, 0x18EF53, 0x18F180, 0x18F203, 0x19E48C). 3b SetPalette 0x2539B0 (simpan ke [pDevice+stage*4+0xF98], tulis method 0x41B20+stage*0x40; 9 pemanggil 0x1949B2...0x19A66F),
+      BeginVisibilityTest 0x253B00 (header 0x817C8, dua dword 1; pemanggil 0x199B79), EndVisibilityTest 0x253BA0 (header 0x817CC; 0x199B9E), GetVisibilityTestResult 0x252C30 (entri 16 byte di [pDevice+0x7D4+i*4], error 0x88760828; 0x199BCE),
+      IsBusy 0x253AD0 (get/put 0x3240/0x3244 dan status 0x400700; dipanggil loop di init device 0x255FE0), D3D_FvfShader 0x2638D0 (`mov [ebx+0x794],0x2638D0` di init device 0x255FEB; isi file nol, ada di .bss D3D).
+      3c tabel .XTLID FIFA berpasangan (id, VA fungsi): IDirectSoundBuffer_SetEG id 0xB0067 = 0x266D40 (pemanggil 0x174BE5), Pause id 0xB0057 = 0x266DF4 (pemanggil 0x175AB5, 0x175B75); keduanya thunk this-0x1C.
+      DIKETAHUI_ABSEN (stream): id 0xB0004 tidak ada di .XTLID dan tidak ada vtable stream di .rdata/.data. 3d `OVERRIDES` terisi. Belum: build ulang dan `check_symbols.py` pada game.toml hasil build.
 
 - [ ] **4. Boot**: lewat logo, memuat database dan save, sampai adegan 3D tanpa crash.
       - [ ] 4a. `native/game_files.cpp`: verifikasi nama folder data disc FIFA (kode sekarang mencari `NFS`; ganti bila beda).

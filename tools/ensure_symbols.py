@@ -5,9 +5,20 @@
 # tetap bisa dikompilasi. Nilai 0 berarti fungsi itu tidak dikenali dan harus dicari tangan untuk game ini.
 import re, sys
 # alamat yang dicari tangan di default.xbe FIFA Street (SHA-1 739a2fdb...); nilai 0 = tidak ada.
-# Tahap 1 (0.1.36): KOSONG. Semua alamat NBA Street V3 dibuang (SetEG, SetPalette, Pause, BeginPush, EndPush, visibility test,
+# Tahap 1 (0.1.36) mengosongkan tabel ini; tahap 3 (0.1.38) mengisinya lagi. Semua alamat NBA Street V3 dibuang (SetEG, SetPalette, Pause, BeginPush, EndPush, visibility test,
 # IsBusy, FvfShader). Tahap 3 mengisi hanya dengan alamat yang sudah diverifikasi di XBE FIFA.
+# Tahap 3 (0.1.38): semua alamat TERUKUR di XBE FIFA lewat disassembly (tools/xbe_tool.py), lihat CATATAN_BUG.md 0.1.38.
 OVERRIDES = {
+    'D3DDevice_BeginPush': 0x251B80,
+    'D3DDevice_EndPush': 0x251BA0,
+    'D3DDevice_SetPalette': 0x2539B0,
+    'D3DDevice_BeginVisibilityTest': 0x253B00,
+    'D3DDevice_EndVisibilityTest': 0x253BA0,
+    'D3DDevice_GetVisibilityTestResult': 0x252C30,
+    'D3DDevice_IsBusy': 0x253AD0,
+    'D3D_FvfShader': 0x2638D0,
+    'IDirectSoundBuffer_SetEG': 0x266D40,
+    'IDirectSoundBuffer_Pause': 0x266DF4,
 }
 toml, names = sys.argv[1], sys.argv[2]
 want = {}
@@ -27,13 +38,13 @@ fixed = []
 for i, l in enumerate(lines):
     m = re.match(r'(\s*)([A-Za-z_]\w*)(\s*=\s*)(0|0x0+)\s*(#.*)?$', l)
     if m and m.group(2) in OVERRIDES:
-        lines[i] = '%s%s%s%s  # override tangan (ensure_symbols.py)' % (m.group(1), m.group(2), m.group(3), OVERRIDES[m.group(2)])
+        lines[i] = '%s%s%s%s  # override tangan (ensure_symbols.py)' % (m.group(1), m.group(2), m.group(3), hex(OVERRIDES[m.group(2)]))
         fixed.append(m.group(2))
 added = []
 for sec, ns in want.items():
     miss = [n for n in ns if n not in have.get(sec, set())]
     if not miss: continue
-    add = ['# ditambahkan ensure_symbols.py: tidak ditemukan di XBE ini (0)'] + [f'{n} = {OVERRIDES.get(n, 0)}' for n in miss]
+    add = ['# ditambahkan ensure_symbols.py: tidak ditemukan di XBE ini (0)'] + [f'{n} = {hex(OVERRIDES[n]) if n in OVERRIDES else 0}' for n in miss]
     idx = next((i for i, l in enumerate(lines) if re.match(r'\s*\[%s\]\s*$' % sec, l)), None)
     if idx is None:
         lines += ['', f'[{sec}]'] + add

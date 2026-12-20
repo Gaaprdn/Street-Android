@@ -1,3 +1,9 @@
+## 0.1.38 (Beta, belum dirilis)
+
+- Tahap 3 (simbol): `tools/ensure_symbols.py` kini memuat 10 alamat yang dicari tangan di XBE FIFA (SHA-1 739a2fdb...): BeginPush 0x251B80, EndPush 0x251BA0, SetPalette 0x2539B0, Begin/End/GetResult VisibilityTest 0x253B00 / 0x253BA0 / 0x252C30, IsBusy 0x253AD0, `D3D_FvfShader` 0x2638D0, DSOUND SetEG 0x266D40 dan Pause 0x266DF4. Semuanya dari disassembly, tidak ada yang disalin dari NBA.
+- `tools/check_symbols.py`: stream DSOUND (DirectSoundCreateStream, CDirectSoundStream_Process/Release/GetStatus/Flush) pindah ke DIKETAHUI_ABSEN karena FIFA tidak meng-link-nya; IsBusy dan D3D_FvfShader jadi WAJIB.
+- Perlu rekompilasi (`build.bat` atau workflow) agar alamat masuk `game.toml`. Tidak ada perubahan kode host.
+
 ## 0.1.37 (Beta, belum dirilis)
 
 - Tahap 2 (build pertama): workflow `build` dari XBE FIFA berhasil (`BUILD SUCCESSFUL`, APK release jadi). Rekompilasi: 14575 fungsi, 855378 instruksi. XDK terukur 5849 untuk semua library (XAPILIB, D3D8, XGRAPHC, DSOUND, XBOXKRNL, LIBCMT), jadi `layout.toml` SDK tidak diubah. `check_symbols.py`: 13 simbol wajib masih 0 (bahan tahap 3). Tidak ada perubahan perilaku aplikasi.

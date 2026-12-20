@@ -5,9 +5,10 @@
 // CHANGELOG.md. Workflow GitHub membuat rilis v<APP_VERSION> otomatis bila rilis itu belum ada.
 // 2026-12-18 (permintaan pengguna): mulai dari 0.1.0 (Beta), kini 0.1.4; SETIAP update berikutnya menaikkan versi (0.1.1, 0.1.2, ...),
 // update besar menaikkan minor (0.2.0). Setiap kenaikan ditulis di CHANGELOG.md.
-#define APP_VERSION "0.1.37"
+#define APP_VERSION "0.1.38"
 // Label tahap yang ditampilkan di chip versi panel pengaturan ("v0.1.0 (Beta)"); kosongkan ("") saat rilis stabil.
 #define APP_VERSION_STAGE "Beta"
+// 0.1.38 (2026-12-20): tahap 3 (simbol): 10 alamat D3D/DSOUND FIFA terukur masuk OVERRIDES di tools/ensure_symbols.py; stream DSOUND terbukti tidak di-link. Perlu rekompilasi (build.bat).
 // 0.1.37 (2026-12-20): tahap 2 selesai (build pertama dari XBE FIFA berhasil, APK jadi); hanya dokumen, tidak ada perubahan perilaku aplikasi.
 // 0.1.36 (2026-12-20): tahap 1: semua hook, override, dan pembacaan memori/file khusus NBA dikosongkan (camera_widen, possession_log, match_state, text_patch, game_hooks.toml, ensure_symbols.py). InMatch() selalu false sampai tahap 7a.
 // 0.1.35 (2026-12-19): salinan workflow dikirim di root zip (ekstrak.yml, build.yml) supaya ikut terekstrak; pengguna memindahkannya ke .github/workflows/. Tidak ada perubahan perilaku aplikasi.
