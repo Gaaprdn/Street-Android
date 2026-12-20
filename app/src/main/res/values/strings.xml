@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">StreetV3</string>
+    <string name="app_name" translatable="false">Street</string>
     <string name="port_credit">Port by PrdnID</string>
     <string name="credits">Credits</string>
     <string name="credits_contributors">Contributor: Rangga Casper</string>
@@ -77,8 +77,8 @@
     <string name="btn_github">GitHub</string>
     <string name="btn_donate">Donate</string>
     <string name="btn_continue">Continue</string>
-    <string name="start_title" translatable="false">FIFA Street (USA)</string>
-    <string name="start_text">Unofficial Recomp by PRDN Studios</string>
+    <string name="start_title" translatable="false">FIFA STREET (USA)</string>
+    <string name="start_text">Unofficial recomp by Prdn. Team. Not affiliated with EA or FIFA. Use your own legally owned game disc. No game files are included in this app.</string>
     <string name="start_no_game">Put the game files (Region) in this folder, then come back here. Or tap Import Game to pick the disc image (.iso).</string>
     <string name="update_banner_title">UPDATE AVAILABLE — %1$s</string>
     <string name="update_banner_sub">Performance and bug-fix update.</string>

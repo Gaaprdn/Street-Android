@@ -70,7 +70,8 @@ public class FifaStreetActivity extends SDLActivity {
             dialog = m.show();
         });
     }
-    private boolean bannerShown;  // the open start screen already has the update banner
+    private String bannerShown;  // what the open start screen's banner shows: "update:<tag>" or "notice:<id>"; null = none
+    private NoticeChecker.Notice notice;  // 0.1.49: announcement from notice.json, shown in the start screen's banner when there is no update
 
     // SDL may request an orientation from its window hint. Keep this game in sensor-driven landscape,
     // allowing either horizontal side while rejecting portrait requests.
@@ -105,6 +106,11 @@ public class FifaStreetActivity extends SDLActivity {
             update = r;
             if (!started) showStart();  // the start screen carries the update banner
             else tellOfUpdate();
+        });
+        // 0.1.49: announcement from notice.json in the repo (text, button and link can change without a new build)
+        NoticeChecker.check(this, n -> {
+            notice = n;
+            if (!started) showStart();
         });
     }
 
@@ -402,20 +408,44 @@ public class FifaStreetActivity extends SDLActivity {
         return false;
     }
 
+    // 0.2.7: the banner's second line is the release's own change list from GitHub (UpdateChecker.Release.changes, the "What's Changed"
+    // bullets of the release notes): at most 5 lines of 110 characters so the banner stays small; without a list the old fixed sentence.
+    private String bannerChanges(UpdateChecker.Release r) {
+        if (r.changes == null || r.changes.trim().isEmpty()) return getString(R.string.update_banner_sub);
+        StringBuilder sb = new StringBuilder();
+        String[] lines = r.changes.trim().split("\\n");
+        for (int i = 0; i < lines.length && i < 5; i++) {
+            String l = lines[i].trim();
+            if (l.length() > 110) l = l.substring(0, 109).trim() + "…";
+            if (i > 0) sb.append('\n');
+            sb.append(l);
+        }
+        if (lines.length > 5) sb.append("\n• …");
+        return sb.toString();
+    }
+
+    // 0.2.5 (permintaan pengguna): which banner the start screen should carry: the update first; the notice only while there is
+    // no update to install (before 0.2.5 the notice came first and hid the update)
+    private String wantedBanner() {
+        if (update != null) return "update:" + update.tag;
+        if (notice != null) return "notice:" + notice.id;
+        return null;
+    }
+
     // 0.1.26: THE START SCREEN (StreetScreen, the user's reference look). With the game: LANJUT starts it (the native side
     // waits for it). Without: the same screen says where to put the game, and the main button is IMPORT GAME. The update
     // banner shows here instead of a dialog.
     private void showStart() {
         if (started || importing || isFinishing() || !resumed) return;
         if (dialog != null && dialog.isShowing()) {
-            if (dialog instanceof StreetScreen && update != null && !bannerShown) ((StreetScreen) dialog).dismiss();  // rebuilt below with the banner
+            if (dialog instanceof StreetScreen && wantedBanner() != null && !wantedBanner().equals(bannerShown)) ((StreetScreen) dialog).dismiss();  // rebuilt below with the banner
             else return;
         }
         final boolean has = gameInPlace();
         StreetScreen s = new StreetScreen(this).title(getString(R.string.start_title));
         if (has) {
+            // 0.2.6: no folder plate once the game is in place (user's request); without the game the plate below stays
             s.text(getString(R.string.start_text))
-             .path("/storage/emulated/0/" + SHARED, getString(R.string.copy_path), getString(R.string.path_copied), null)
              .primary(getString(R.string.btn_continue), R.drawable.ic_play, () -> {
                  started = true;
                  if (!mBrokenLibraries) nativeStartGame();
@@ -425,11 +455,14 @@ public class FifaStreetActivity extends SDLActivity {
              .path("/storage/emulated/0/" + SHARED, getString(R.string.copy_path), getString(R.string.path_copied), null)
              .primary(getString(R.string.import_game), 0, this::startImport);
         }
+        // 0.2.5: selama ada update (belum dipasang) hanya banner update yang tampil; pengumuman baru muncul bila tidak ada update
+        bannerShown = wantedBanner();
         if (update != null) {
             final UpdateChecker.Release r = update;
-            bannerShown = true;
-            s.banner(getString(R.string.update_banner_title, r.tag), getString(R.string.update_banner_sub),
-                    getString(R.string.download), () -> open(r.page));
+            s.banner(getString(R.string.update_banner_title, r.tag), bannerChanges(r), getString(R.string.download), () -> open(r.page));
+        } else if (notice != null) {
+            final NoticeChecker.Notice nt = notice;
+            s.banner(nt.title, nt.text, nt.button, 0, nt.url.isEmpty() ? null : () -> open(nt.url));
         }
         dialog = s.show();
     }

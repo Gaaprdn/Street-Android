@@ -1,3 +1,10 @@
+## 0.1.49 (Beta, belum dirilis)
+
+- Layar awal bertema FIFA Street: latar baru (lapangan jalanan dengan pemain, logo FIFA Street ikut di gambar) menggantikan latar sementara hijau; judul "FIFA STREET (USA)" dan deskripsi baru (recomp tidak resmi oleh Prdn. Team, tidak berafiliasi dengan EA atau FIFA, gunakan disc game resmi milikmu sendiri, tanpa file game). Semua layar `StreetScreen` (layar awal, impor, akses penyimpanan, dst.) ikut memakai latar ini.
+- Nama aplikasi di launcher: "Street" (permintaan pengguna, sebelumnya "StreetV3").
+- Ikon aplikasi: gambar pemain salto (adaptive icon, pose penuh masuk zona aman).
+- Fitur layar awal dari NBA Street V3: banner pengumuman dari `notice.json` di repo GitHub (judul, isi, tombol, dan tautan bisa diganti tanpa build ulang; mis. "Ada voting game di Telegram" dengan tombol IKUT VOTING), baru tampil bila tidak ada update; banner "UPDATE TERSEDIA" memuat daftar perubahan dari rilis GitHub (maks 5 baris); plat path dengan tombol SALIN dihapus bila game sudah terpasang.
+
 ## 0.1.48 (Beta, belum dirilis)
 
 - Menu depan, layar lisensi, logo dan layar non-pertandingan lain: TERUKUR dari 5 screenshot 0.1.47 masih melebar (teks, bendera, tombol), walau `hud_diag.log` 0.1.47 menunjukkan sebagian draw lolos syarat. Penyebab dugaan: teks dan ikon menu menulis depth, jadi tidak lolos syarat depth write mati. Perbaikan: di luar pertandingan (`InMatch()` false) `ext.y = 2` memampatkan SEMUA draw 2D di target 4:3 (titik di tepi tetap penuh, jadi latar tetap memenuhi layar, tanpa bar hitam). Di dalam pertandingan aturan 0.1.46 (depth write mati) tetap.
