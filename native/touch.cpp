@@ -554,7 +554,7 @@ std::atomic<uint8_t> g_match_mode{0};
 // src/game/possession_log.cpp: a pass, shot or skill move = ours, a tackle = theirs); ATTACK and DEFENSE force the words
 std::atomic<bool> g_defending{false};
 std::atomic<uint8_t> g_role_mode{0};  // 0 AUTO, 1 ATTACK, 2 DEFENSE
-std::atomic<float> g_hud_aspect{4.0f / 3.0f};  // 0.1.4: bentuk HUD pertandingan (lebar/tinggi) yang dijaga saat bingkai diregangkan (layout.toml hud_aspect; 1.3333 = 4:3)
+std::atomic<float> g_hud_aspect{16.0f / 9.0f};  // 0.1.51: was 4:3, see LoadLayout  // 0.1.4: bentuk HUD pertandingan (lebar/tinggi) yang dijaga saat bingkai diregangkan (layout.toml hud_aspect; 1.3333 = 4:3)
 std::atomic<int> g_my_team{0};  // 0.1.2: the player's team when it cannot be read from the game (layout.toml my_team, 0 or 1)
 constexpr const char* kMatchIds[] = {"auto", "on", "off"};
 constexpr const char* kMatchNames[] = {"AUTO", "ON", "OFF"};
@@ -735,7 +735,12 @@ void LoadLayout() {
         if (g_match_mode.load() == 1) g_match_mode = 0;
         g_scene_auto = t["scene_buttons"].value_or(std::string("auto")) != "all";
         g_my_team = int(t["my_team"].value_or(int64_t(0))) == 1 ? 1 : 0;
-        g_hud_aspect = std::clamp(float(t["hud_aspect"].value_or(4.0 / 3.0)), 1.0f, 2.5f);
+        // 0.1.51: TERUKUR di screenshot 0.1.50: isi menu hanya 1080 dari 2400 px (0,45 = 0,6 aplikasi x 0,75 game), jadi FIFA sudah memampatkan
+        // 2D-nya sendiri untuk layar lebar (16:9). Bentuk HUD kini 16:9 (faktor 0,8). Berkas lama yang menyimpan 1.3333 dibaca 16:9 sekali
+        // (hud_aspect_v < 2); sesudah itu pilihan di berkas yang berlaku.
+        g_hud_aspect = t["hud_aspect_v"].value_or(int64_t(1)) >= 2
+                           ? std::clamp(float(t["hud_aspect"].value_or(16.0 / 9.0)), 1.0f, 2.5f)
+                           : 16.0f / 9.0f;
         g_xbox = false;  // 2026-12-18: CONTROL TYPE dihapus, selalu MODERN (pilihan "xbox" lama diabaikan)
         {
             std::string theme = t["button_theme"].value_or(std::string(kThemeIds[kThemeWhiteLine]));
@@ -829,7 +834,7 @@ void SaveLayout() {
     toml::table t{{"version", kLayoutVersion}, {"preset", "racing"}, {"opacity", double(g_opacity)},
                   {"scale", double(g_scale)}, {"stick_mode", g_fixed_sticks ? "fixed" : "floating"}, {"stick_fixed_v", 1},
                   {"match_look", kMatchIds[g_match_mode.load()]}, {"match_version", kMatchVersion}, {"menu_extras_version", 1}, {"xbox_version", kXboxVersion},
-                  {"scene_buttons", g_scene_auto.load() ? "auto" : "all"}, {"my_team", int64_t(g_my_team.load())}, {"hud_aspect", double(g_hud_aspect.load())},
+                  {"scene_buttons", g_scene_auto.load() ? "auto" : "all"}, {"my_team", int64_t(g_my_team.load())}, {"hud_aspect", double(g_hud_aspect.load())}, {"hud_aspect_v", 2},
                   {"control_type", g_xbox.load() ? "xbox" : "modern"},
                   {"button_theme", kThemeIds[std::min<int>(g_theme.load(), kThemeCount - 1)]},
                   {"controls", controls}, {"match_controls", match_controls}, {"hud", hud}, {"menu", menu}};

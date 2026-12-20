@@ -1,6 +1,7 @@
 // decoding, levels and the mix
 #include <chrono>
 
+#include "common/hudlog.h"
 #include "sound/sound.h"
 
 namespace sound {
@@ -71,6 +72,7 @@ float Sample(Voice& v, uint32_t data, uint32_t f, int c) {
 }
 
 void Complete(Voice& v, Packet& pk, uint32_t status) {
+    hudlog::Count(status == 0 ? "ds_selesai" : "ds_batal");
     if (pk.completed_ptr) W32(pk.completed_ptr, status == 0 ? pk.size : pk.used);
     if (pk.status_ptr) W32(pk.status_ptr, status);
     if (v.callback) {
@@ -331,6 +333,7 @@ bool StreamFrame(Voice& v, float s[kRows]) {
     }
     if (v.packets.empty()) {
         v.pos = 0;
+        hudlog::Count("ds_kering");  // 0.1.50: a stream that played all its packets and has none left
         if (v.ending) Deactivate(v);
         return false;
     }
@@ -458,6 +461,22 @@ void Render(float* out, uint32_t frames) {
     static std::vector<float> send;  // the output thread alone renders
     send.assign(frames, 0.0f);
     std::lock_guard<std::recursive_mutex> lock(g_lock);
+    // 0.1.50 diagnosis (HUD LOG): every 2 s which voices exist and what the streams hold
+    static uint64_t s_frames = 0;
+    s_frames += frames;
+    if (s_frames >= 2u * audio::kRate && hudlog::On()) {
+        s_frames = 0;
+        int streams = 0, active = 0, paused = 0;
+        unsigned packets = 0;
+        for (auto& [o, sv] : g_voices) {
+            if (!sv.stream) continue;
+            streams++;
+            active += sv.active;
+            paused += sv.paused;
+            packets += unsigned(sv.packets.size());
+        }
+        hudlog::Line("ds: suara=%u stream=%d aktif=%d jeda=%d paket=%u", unsigned(g_voices.size()), streams, active, paused, packets);
+    }
     for (auto& [obj, v] : g_voices) {
         if (v.paused || v.sync || (!v.stream && !v.playing)) continue;
         MixVoice(v, out, send.data(), frames);

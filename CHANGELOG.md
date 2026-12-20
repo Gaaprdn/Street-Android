@@ -1,3 +1,11 @@
+## 0.1.51 (Beta, belum dirilis)
+
+- Menu, pick sides, select team, dan layar loading tidak lagi menumpuk di tengah layar: isinya sebelumnya hanya selebar 45% layar karena dimampatkan dua kali (game 0,75 untuk layar lebar, aplikasi 0,6). Bentuk HUD bawaan kini 16:9 (`hud_aspect`), jadi isi menu sekitar 80% lebar layar (1,78 kali lebih lebar dari sebelumnya) dan HUD pertandingan ikut. Berkas `layout.toml` lama yang menyimpan 1.3333 dibaca sebagai 16:9 sekali. Bila terlalu lebar atau sempit, ubah `hud_aspect` di `layout.toml` (1.3333 = cara lama, 2.5 = mati).
+
+## 0.1.50 (Beta, belum dirilis)
+
+- Diagnosis musik (hanya aktif bila GENERAL > HUD LOG ON, perilaku game tidak berubah): `hud_diag.log` kini memuat baris `ds:` (aliran DirectSound dibuat, di-flush, dilepas; tiap 2 detik jumlah suara, aliran aktif, jeda, dan paket) dan hitungan `ds_process`, `ds_selesai`, `ds_batal`, `ds_kering`, `ds_flush`, `ds_discont`. Dipakai untuk mencari kenapa musik EA Trax tidak terdengar dan lagu berganti tiap 1,5 detik.
+
 ## 0.1.49 (Beta, belum dirilis)
 
 - Layar awal bertema FIFA Street: latar baru (lapangan jalanan dengan pemain, logo FIFA Street ikut di gambar) menggantikan latar sementara hijau; judul "FIFA STREET (USA)" dan deskripsi baru (recomp tidak resmi oleh Prdn. Team, tidak berafiliasi dengan EA atau FIFA, gunakan disc game resmi milikmu sendiri, tanpa file game). Semua layar `StreetScreen` (layar awal, impor, akses penyimpanan, dst.) ikut memakai latar ini.

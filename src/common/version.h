@@ -5,9 +5,11 @@
 // CHANGELOG.md. Workflow GitHub membuat rilis v<APP_VERSION> otomatis bila rilis itu belum ada.
 // 2026-12-18 (permintaan pengguna): mulai dari 0.1.0 (Beta), kini 0.1.4; SETIAP update berikutnya menaikkan versi (0.1.1, 0.1.2, ...),
 // update besar menaikkan minor (0.2.0). Setiap kenaikan ditulis di CHANGELOG.md.
-#define APP_VERSION "0.1.49"
+#define APP_VERSION "0.1.51"
 // Label tahap yang ditampilkan di chip versi panel pengaturan ("v0.1.0 (Beta)"); kosongkan ("") saat rilis stabil.
 #define APP_VERSION_STAGE "Beta"
+// 0.1.51 (2026-12-21): menu dan loading tidak lagi menumpuk di tengah: bentuk HUD bawaan 16:9 (faktor 0,8, sebelumnya 4:3 = 0,6).
+// 0.1.50 (2026-12-21): diagnosis musik (HUD LOG): baris ds: dan hitungan ds_* untuk aliran DirectSound; tanpa perubahan perilaku.
 // 0.1.49 (2026-12-20): layar awal bertema FIFA Street (latar + logo baru, ikon salto) dan fitur layar awal NBA Street V3: pengumuman notice.json, daftar perubahan di banner update, tanpa plat path.
 // 0.1.48 (2026-12-20): menu, lisensi dan logo ikut dimampatkan (semua draw 2D di target 4:3 di luar pertandingan); VIDEO FILL: kotak video diukur dari vertex, lebih banyak regang daripada zoom; baris film: di hud_diag.log.
 // 0.1.47 (2026-12-20): VIDEO FILL (pengaturan GRAPHICS): video (FMV) bisa diperbesar dari bentuk aslinya ke seluruh bingkai, zoom dan regang digabung, 0/25/50/75/100%.

@@ -1,4 +1,5 @@
 // CDirectSoundStream, the object carries the XDK's own vtable
+#include "common/hudlog.h"
 #include "sound/sound.h"
 #include "xdk/layout.h"
 
@@ -40,6 +41,9 @@ HLE_STDCALL(DirectSoundCreateStream, 2) {
     SetBins(v, R32(desc + kStreamDescMixBins));
     v.is3d = flags & kCaps3d;
     v.headroom = DefaultHeadroom(flags);
+    // 0.1.50 diagnosis (HUD LOG): every stream the game makes; a music that restarts shows here as a new stream or a flush
+    hudlog::Line("ds: stream dibuat obj=%X tag=%X ch=%u rate=%u maxpaket=%u callback=%X", obj, v.tag, v.channels, v.rate,
+                 v.max_packets, v.callback);
     W32(a[1], obj);
     return 0;
 }
@@ -62,6 +66,9 @@ HLE_STDCALL(DirectSoundCreateStream, 2) {
 
 // the stream's callbacks still queued and those of its flushed packets, in order, go to the calling thread
 static void FlushStream(Voice& v) {
+    hudlog::Count("ds_flush");
+    if (hudlog::Budget(0xD5F10000u + (v.obj & 0xFFFF), 40))
+        hudlog::Line("ds: flush obj=%X paket=%u aktif=%d jeda=%d", v.obj, unsigned(v.packets.size()), int(v.active), int(v.paused));
     for (auto& pk : v.packets) Complete(v, pk, kFlushed);
     v.packets.clear();
     v.pos = 0;
@@ -85,6 +92,7 @@ STREAM(SetFormat, 2) {
 }
 STREAM(Release, 1) {
     if (--v.refs > 0) return uint32_t(v.refs);
+    hudlog::Line("ds: stream dilepas obj=%X paket=%u", v.obj, unsigned(v.packets.size()));
     FlushStream(v);
     uint32_t obj = v.obj;
     g_voices.erase(obj);
@@ -110,12 +118,15 @@ STREAM(Process, 3) {
     Packet pk{R32(in), R32(in + 4), R32(in + 8), R32(in + 12), R32(in + 16)};
     if (pk.completed_ptr) W32(pk.completed_ptr, 0);
     if (pk.status_ptr) W32(pk.status_ptr, kPacketPending);
+    hudlog::Count("ds_process");
+    if (v.packets.size() >= v.max_packets) hudlog::Count("ds_penuh");
     v.packets.push_back(pk);
     v.active = true;
     v.ending = false;
     return 0;
 }
 STREAM(Discontinuity, 1) {
+    hudlog::Count("ds_discont");
     if (!v.packets.empty()) v.ending = true;
     else if (v.active) FlushStream(v);
     return 0;
@@ -139,6 +150,7 @@ STREAM(SetVolume, 2) {
     return 0;
 }
 STREAM(SetFrequency, 2) {
+    hudlog::Count("ds_setfreq");
     v.freq = a[1];
     return 0;
 }
