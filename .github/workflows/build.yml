@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 env:
-  RELEASE_REPO: PrdnID/FifaStreet-Android
+  RELEASE_REPO: PrdnID/Street-Android
   XBE_SHA1: 739a2fdb2bacee23b92726cc3b3b18b9f83cf664
   APK_NAME: FifaStreet.apk
 
@@ -109,9 +109,9 @@ jobs:
           name: FifaStreet-apk
           path: ${{ env.APK_NAME }}
 
-      # Rilis otomatis ke https://github.com/PrdnID/FifaStreet-Android sebagai v<APP_VERSION>, hanya di branch utama dan
-      # hanya bila rilis itu belum ada. Bila repo sumber bukan NSV3-Android, isi secret RELEASE_TOKEN (PAT dengan
-      # izin contents:write ke NSV3-Android). Catatan rilis diambil dari bagian versi itu di CHANGELOG.md.
+      # Rilis otomatis ke https://github.com/PrdnID/Street-Android sebagai v<APP_VERSION>, hanya di branch utama dan
+      # hanya bila rilis itu belum ada. Bila repo sumber BUKAN Street-Android, isi secret RELEASE_TOKEN (PAT dengan
+      # izin Contents: Read and write ke Street-Android). Catatan rilis diambil dari bagian versi itu di CHANGELOG.md.
       - name: Rilis otomatis
         if: github.ref_name == github.event.repository.default_branch
         shell: bash
@@ -129,9 +129,9 @@ jobs:
           fi
           {
             echo "## What's Changed"
-            awk -v v="## $APP_VER " 'index($0,v)==1{f=1;next} /^## /{f=0} f&&/^- /{sub(/^- /,"* ");print}' CHANGELOG.md
+            awk -v v="## $APP_VER" '$0==v{f=1;next} f&&/^## /{exit} f&&/^- /{sub(/^- /,"* ");print}' CHANGELOG.md
           } > notes.md
-          # tanpa --target: repo sumber (Gaaprdn/StreetV3-Android) beda dengan repo rilis, SHA-nya tidak ada di sana (HTTP 422 target_commitish);
+          # tanpa --target: repo sumber bisa beda dengan repo rilis, SHA-nya tidak ada di sana (HTTP 422 target_commitish);
           # tag dibuat di branch bawaan repo rilis, yang harus sudah punya minimal 1 commit
           gh release create "$TAG" "$APK_NAME" --repo "$RELEASE_REPO" \
             --title "FIFA Street for Android $TAG" --notes-file notes.md
