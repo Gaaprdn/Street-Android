@@ -5,9 +5,12 @@
 // CHANGELOG.md. Workflow GitHub membuat rilis v<APP_VERSION> otomatis bila rilis itu belum ada.
 // 2026-12-18 (permintaan pengguna): mulai dari 0.1.0 (Beta), kini 0.1.4; SETIAP update berikutnya menaikkan versi (0.1.1, 0.1.2, ...),
 // update besar menaikkan minor (0.2.0). Setiap kenaikan ditulis di CHANGELOG.md.
-#define APP_VERSION "0.1.51"
+#define APP_VERSION "0.1.54"
 // Label tahap yang ditampilkan di chip versi panel pengaturan ("v0.1.0 (Beta)"); kosongkan ("") saat rilis stabil.
 #define APP_VERSION_STAGE "Beta"
+// 0.1.54 (2026-12-24): bawaan NATIVE + FULL SCREEN, tema CUSTOM dimatikan.
+// 0.1.53 (2026-12-24): kontrol match dari FIFA Street 2 0.3.4 (native/touch.cpp).
+// 0.1.52 (2026-12-24): getar HP dikuatkan per level (options.h: VibrationPercent, VibrationFloor).
 // 0.1.51 (2026-12-21): menu dan loading tidak lagi menumpuk di tengah: bentuk HUD bawaan 16:9 (faktor 0,8, sebelumnya 4:3 = 0,6).
 // 0.1.50 (2026-12-21): diagnosis musik (HUD LOG): baris ds: dan hitungan ds_* untuk aliran DirectSound; tanpa perubahan perilaku.
 // 0.1.49 (2026-12-20): layar awal bertema FIFA Street (latar + logo baru, ikon salto) dan fitur layar awal NBA Street V3: pengumuman notice.json, daftar perubahan di banner update, tanpa plat path.

@@ -39,9 +39,9 @@ struct Options {
     // 1 SIMPLE (one line at top centre: *60 - Cpu 70% - Gpu 70% - 47deg, the numbers coloured), 2 OFF (the default, as the old counter was)
     uint32_t fps_overlay = 2;
     uint32_t video_fill = 0;      // 0.1.47: VIDEO FILL, 0 to 100 percent: how far the movies (FMV) grow from their own shape toward the whole frame (zoom and stretch together); 0 = as before
-    uint32_t aspect_ratio = 133;  // the frame's shape in hundredths (133 is 4:3), 0 the whole screen; common/aspect.h
+    uint32_t aspect_ratio = 0;    // the frame's shape in hundredths (133 is 4:3), 0 the whole screen (default); common/aspect.h
     // RESOLUTION: one level (kResOriginal ... kResNative), the 3D is drawn at the level's lines (no upscale pass)
-    uint32_t res_level = 3;  // kRes720
+    uint32_t res_level = 6;  // kResNative
     uint32_t color_style = 0;  // the picture's colour grading, common/menu.cpp's kColorStyleNames: 0 original, 4 realistic, 5 modern, 6 vivid (1 to 3 dropped)
     uint32_t graphics_quality = kQualityFull;  // kQualityLow ... kQualityUltra; the helpers below
     bool music_restored = false;  // once: the music switches an earlier build saved at 0 given back, src/game/game.cpp
@@ -69,9 +69,15 @@ struct Options {
 Options& Opt();
 // the share of the game's rumble the phone's motor gets, in percent (0 = off); a number from a newer or broken file counts as VERY LIGHT
 inline int VibrationPercent() {
-    static constexpr int kPercent[] = {0, 12, 30, 60, 100};
+    static constexpr int kPercent[] = {0, 45, 60, 80, 100};
     const uint32_t v = Opt().vibration;
     return kPercent[v < 5 ? v : 1];
+}
+// 0.1.52: the weakest amplitude (of 255) each level sends while the game rumbles; below this a phone's motor is not felt
+inline int VibrationFloor() {
+    static constexpr int kFloor[] = {0, 50, 80, 120, 170};
+    const uint32_t v = Opt().vibration;
+    return kFloor[v < 5 ? v : 1];
 }
 // the developer logs run only while developer mode is on, so a saved flag does nothing once the mode is switched off
 inline bool GpuLogOn() { return Opt().dev_mode && Opt().gpu_log; }

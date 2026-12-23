@@ -1291,14 +1291,7 @@ const rows::Row* rows::Page(int page, size_t* count) {
         return PadRows().data();
     }
     if (page == kTouchPage) {
-        if (touch::ControlThemeShown() && touch::ControlThemeCustom()) {
-            *count = std::size(kTouchCustomRows);
-            return kTouchCustomRows;
-        }
-        if (touch::ControlThemeShown()) {
-            *count = std::size(kTouchModernRows);
-            return kTouchModernRows;
-        }
+        // 0.1.54: THEME (and CUSTOM with its upload rows) is not offered; WHITE LINE is the only look
         *count = std::size(kTouchRows);
         return kTouchRows;
     }

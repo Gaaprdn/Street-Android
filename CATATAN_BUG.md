@@ -541,3 +541,9 @@ Versi 0.1.51 Beta. Port FIFA Street dari basis NBA Street V3: tahap 0 dikerjakan
 - 2026-12-19 (0.1.34 Beta): nama zip jadi `Street.zip` atas permintaan pengguna. TERUKUR: `ekstrak.yml` hanya memicu bila `Street.zip` di-push (paths, cek keberadaan, unzip, rm, pesan commit). Karena ekstrak.yml ada di .github/ dan ekstrak melewati .github/ di zip, file itu WAJIB di-commit manual; sebelum itu, zip bernama Street.zip tidak memicu ekstrak. Tidak ada perubahan perilaku aplikasi.
 
 - 2026-12-19 (0.1.35 Beta): atas permintaan pengguna, workflow dikirim di ROOT zip (`ekstrak.yml`, `build.yml`) agar ikut terekstrak; pengguna memindahkannya ke `.github/workflows/`. Isinya sama dengan salinan di .github/workflows/ repo kerja. Tidak ada perubahan perilaku aplikasi.
+
+- 2026-12-24 (0.1.52, permintaan pengguna: aktifkan getar): TERUKUR (disassembly XBE FIFA): XInputSetState 0x27047F, dipanggil dari fungsi 0x1579F0; saat bergetar motor = 0x3FDC + tambahan (minimal amplitudo sekitar 63/255), bisa dinolkan oleh kondisi di fungsi itu. DUGAAN: VERY LIGHT 12% terlalu lemah untuk terasa. Perubahan: persen {0,45,60,80,100}, minimum {0,50,80,120,170}. Belum dikompilasi, belum diuji di HP. Bila STRONG tetap diam: cek VIBRATION di menu kontrol game, lalu catat apakah input::Rumble dipanggil.
+
+- 2026-12-24 (0.1.53, permintaan pengguna): bagian match native/touch.cpp disalin dari FIFA Street 2 0.3.4 (tombol tersembunyi, skin wl_*, sprint otomatis, geser Y; kMatchVersion 17). Tidak dibawa: hapus SKIP film, hapus MATCH ROLE. Belum dikompilasi, belum diuji di HP. Gestur dan alamat penguasaan bola perlu diverifikasi di game.
+
+- 2026-12-24 (0.1.54, permintaan pengguna): bawaan res_level = kResNative, aspect_ratio = 0; graphics_quality sudah ORIGINAL. Tema CUSTOM dimatikan (menu.cpp, touch.cpp). Belum dikompilasi.

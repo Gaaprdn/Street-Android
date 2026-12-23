@@ -1,3 +1,18 @@
+## 0.1.54 (Beta, belum dirilis)
+
+- Bawaan: RESOLUTION NATIVE, INTERFACE WIDTH FULL SCREEN, GRAPHICS QUALITY ORIGINAL. Setelan tersimpan tidak diubah; tekan DEFAULTS untuk memakainya.
+- Baris THEME dan unggah gambar CUSTOM dihilangkan.
+
+## 0.1.53 (Beta, belum dirilis)
+
+- Kontrol match mengikuti FIFA Street 2: L, R, LT, RT, L3, R3 dan D-pad ada di Edit Layout (menyerang dan bertahan), bawaan tersembunyi, skin WHITE LINE. Pilih lalu SHOW.
+- LT jadi tombol biasa (tombol Turbo geser dihapus). Sprint otomatis saat stik kiri didorong jauh; geser 4 arah di Y untuk trik.
+- Tata letak tombol tambahan yang tersimpan direset ke bawaan (tersembunyi) sekali.
+
+## 0.1.52 (Beta, belum dirilis)
+
+- Getar HP dikuatkan: VERY LIGHT sebelumnya hanya 12% (amplitudo sekitar 7-30 dari 255) sehingga diduga tidak terasa. Kini tiap level punya amplitudo minimum (50, 80, 120, 170). Opsi VIBRATION di menu kontrol game tetap harus ON.
+
 ## 0.1.51 (Beta, belum dirilis)
 
 - Menu, pick sides, select team, dan layar loading tidak lagi menumpuk di tengah layar: isinya sebelumnya hanya selebar 45% layar karena dimampatkan dua kali (game 0,75 untuk layar lebar, aplikasi 0,6). Bentuk HUD bawaan kini 16:9 (`hud_aspect`), jadi isi menu sekitar 80% lebar layar (1,78 kali lebih lebar dari sebelumnya) dan HUD pertandingan ikut. Berkas `layout.toml` lama yang menyimpan 1.3333 dibaca sebagai 16:9 sekali. Bila terlalu lebar atau sempit, ubah `hud_aspect` di `layout.toml` (1.3333 = cara lama, 2.5 = mati).

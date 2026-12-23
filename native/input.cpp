@@ -645,7 +645,7 @@ void Rumble(int port, uint16_t left, uint16_t right) {
         // game's own level, so the 24-step change test and the re-send timer behave as before whatever the setting
         const int amp = std::max<int>(left, right) / 257;  // 0..255
         const int pct = game::VibrationPercent();
-        const int shake = pct == 0 || amp == 0 ? 0 : std::clamp(amp * pct / 100, 1, 255);
+        const int shake = pct == 0 || amp == 0 ? 0 : std::clamp(amp * pct / 100, game::VibrationFloor(), 255);
         const uint64_t now = SDL_GetTicks();
         if (amp == 0 || shake == 0) {
             if (s_amp) host::Vibrate(0, 0);
