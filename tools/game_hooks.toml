@@ -6,3 +6,8 @@
 [[hook]]
 at = 0x0014E100
 call = "PossMoveA"
+
+# meter Gamebreaker: tambah/kurang/setel nilai tim; ecx = objek meter (src/game/possession_log.cpp)
+[[hook]]
+at = 0x000F7440
+call = "GbMeterSet"

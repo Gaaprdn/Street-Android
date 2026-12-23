@@ -1153,7 +1153,7 @@ void DrawFooter() {
     {
         // the version in a dark red chip, after the credit
         const float cx0 = 114 + TextWidth("Port by PrdnID", kCreditText) / g_art_s + 22;
-        const char* vt = "v" APP_VERSION_FULL " (" APP_VERSION_STAGE ")";  // 2026-12-18: "v0.1.0 (Beta)"
+        const char* vt = "v" APP_VERSION_FULL;  // 2026-12-18: "v0.1.0 (Beta)"
         float vs = kVersionText;
         const float vw = TextWidth(vt, vs) / g_art_s, chip_w = std::max(117.0f, vw + 34);
         ImGui::GetWindowDrawList()->AddRectFilled(At(cx0, 556), At(cx0 + chip_w, 600), IM_COL32(82, 36, 44, 255), 22 * g_art_s);

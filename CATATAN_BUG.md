@@ -547,3 +547,11 @@ Versi 0.1.51 Beta. Port FIFA Street dari basis NBA Street V3: tahap 0 dikerjakan
 - 2026-12-24 (0.1.53, permintaan pengguna): bagian match native/touch.cpp disalin dari FIFA Street 2 0.3.4 (tombol tersembunyi, skin wl_*, sprint otomatis, geser Y; kMatchVersion 17). Tidak dibawa: hapus SKIP film, hapus MATCH ROLE. Belum dikompilasi, belum diuji di HP. Gestur dan alamat penguasaan bola perlu diverifikasi di game.
 
 - 2026-12-24 (0.1.54, permintaan pengguna): bawaan res_level = kResNative, aspect_ratio = 0; graphics_quality sudah ORIGINAL. Tema CUSTOM dimatikan (menu.cpp, touch.cpp). Belum dikompilasi.
+
+- 0.1.55: TERUKUR (disassembly default.xbe): pengisi meter 0xF7440, pembaca 0xF74C0, nilai penuh 255. BELUM diverifikasi: build APK dan tes di HP. DUGAAN: tim pengguna = 0 (HOME).
+
+- 0.1.56: DUGAAN: kombo B + LT + RT. TERUKUR: perintah aktivasi 0x28A90 dipicu event 0x33 (handler 0x1473B1, pengirim 0x5C7B6, disiapkan di 0x5C6A4 bila meter penuh). Tombol pemicunya belum ditemukan.
+
+- 0.1.57: kombo Gamebreaker = LT + B (dari pengguna), menggantikan B + LT + RT. Belum dites di APK.
+
+- 0.1.1: versi direset dari 0.1.57 (permintaan pengguna), label Beta dihapus, repo rilis PrdnID/Street-Android. Workflow baru: salinan build.yml di root zip. Belum dites di GitHub Actions.

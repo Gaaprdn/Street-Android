@@ -2601,12 +2601,11 @@ void Apply(int port, input::Pad& pad) {
         pad.rx = int16_t(std::clamp(g_rstick_x, -1.0f, 1.0f) * 32767.0f);
         pad.ry = int16_t(std::clamp(g_rstick_y, -1.0f, 1.0f) * 32767.0f);
     }
-    // 0.1.31 (permintaan pengguna 2026-12-19): Gamebreaker cukup tekan B. Saat meter penuh B menjadi kombo Gamebreaker
-    // (B + dua turbo = B + LT + RT, panduan NBA Street V3); di luar itu B tetap shoot/dunk. Dipasang setelah semua sumber
-    // (sentuh dan pad fisik) tersusun, jadi B pad fisik ikut; hanya saat menyerang di dalam pertandingan.
+    // 0.1.56 (permintaan pengguna 2026-12-24): selama tombol tendang berapi-api, B menjadi kombo Gamebreaker (L + B).
+    // Kombo L (LT) + tendang diberikan pengguna (2026-12-24); belum dites di APK.
     if (match_play && !g_defending.load() && pad.analog[kAnalogB] > 0x80 && game::GamebreakerReady()) {
         used = true;
-        pad.analog[kAnalogLT] = pad.analog[kAnalogRT] = 0xFF;
+        pad.analog[kAnalogLT] = 0xFF;
     }
     g_sprint_label = match_play && pad.analog[kAnalogRT] > 0x80;  // the touch sprint and a pad's R alike
     if (used) pad.connected = true;

@@ -5,9 +5,9 @@
 // CHANGELOG.md. Workflow GitHub membuat rilis v<APP_VERSION> otomatis bila rilis itu belum ada.
 // 2026-12-18 (permintaan pengguna): mulai dari 0.1.0 (Beta), kini 0.1.4; SETIAP update berikutnya menaikkan versi (0.1.1, 0.1.2, ...),
 // update besar menaikkan minor (0.2.0). Setiap kenaikan ditulis di CHANGELOG.md.
-#define APP_VERSION "0.1.54"
+#define APP_VERSION "0.1.1"
 // Label tahap yang ditampilkan di chip versi panel pengaturan ("v0.1.0 (Beta)"); kosongkan ("") saat rilis stabil.
-#define APP_VERSION_STAGE "Beta"
+#define APP_VERSION_STAGE ""
 // 0.1.54 (2026-12-24): bawaan NATIVE + FULL SCREEN, tema CUSTOM dimatikan.
 // 0.1.53 (2026-12-24): kontrol match dari FIFA Street 2 0.3.4 (native/touch.cpp).
 // 0.1.52 (2026-12-24): getar HP dikuatkan per level (options.h: VibrationPercent, VibrationFloor).

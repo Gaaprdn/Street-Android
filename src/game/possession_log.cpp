@@ -5,6 +5,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <cstring>
 
 #include "common/hudlog.h"
 #include "cpu/x86_context.h"
@@ -28,9 +29,12 @@ void Role(bool defending) {
     if (g_role.exchange(defending ? 1 : 0) != (defending ? 1 : 0))
         hudlog::Line("possession: %s", defending ? "DEFENSE" : "ATTACK");
 }
+std::atomic<uint32_t> g_gb_meter{0};  // objek meter Gamebreaker, ditangkap hook GbMeterSet
+std::atomic<bool> g_gb_ready{false};
 }  // namespace
 
 namespace game {
+bool InMatch();  // src/game/match_state.cpp
 bool ReplayHudUp() { return false; }
 // kiper memegang bola (juga saat trik): state gerak berhenti jalan, jadi kata "bertahan" yang terakhir akan tertinggal.
 // Diam lebih dari kSilentMs = kembali menyerang; tick berikutnya dengan pemegang tim lawan menyetel bertahan lagi.
@@ -46,12 +50,25 @@ bool HighlightUp(int64_t) { return false; }
 void PauseOff(const char*) {}
 void NotePauseOverlay() {}
 bool MatchPaused() { return false; }
-bool GamebreakerReady() { return false; }
+// TERUKUR di default.xbe: meter tim = float 0..1 di [meter + 24 + tim*12]; game (0xF74C0, 0x42D88) menganggap penuh bila
+// nilai*255 dibulatkan >= 255. Tim 0 = HOME (DUGAAN: tim pengguna; bermain sebagai AWAY belum ditangani).
+bool GamebreakerReady() {
+    const uint32_t meter = g_gb_meter.load();
+    float fill = 0.0f;
+    if (meter && InMatch()) {
+        const uint32_t raw = R32(meter + 24);
+        std::memcpy(&fill, &raw, sizeof fill);
+    }
+    const bool ready = fill * 255.0f >= 254.5f && fill <= 1.01f;
+    if (g_gb_ready.exchange(ready) != ready) hudlog::Line("gamebreaker: %s", ready ? "PENUH" : "kosong");
+    return ready;
+}
 void PauseNoteStart() {}
 void PauseObservePad(bool, bool, bool, bool) {}
 int PauseDepth() { return 0; }
 void ResetPossessionRole() {  // pertandingan baru (src/game/match_state.cpp)
     g_role = -1;
+    g_gb_meter = 0;
     g_move_ms = 0;
     touch::ResetRole();
 }
@@ -70,6 +87,9 @@ void PossMoveA(X86Context& ctx, uint8_t*) {
     if (!owner) return;  // bola lepas atau di udara: kata tombol tetap
     Role(R32(owner + 0x3e8) != R32(player + 0x3e8));
 }
+
+// hook 0xF7440 (tools/game_hooks.toml): pengisi meter Gamebreaker, ecx = objek meter
+void GbMeterSet(X86Context& ctx, uint8_t*) { g_gb_meter = ctx.ecx; }
 
 void PossJuggle(X86Context&, uint8_t*) {}
 void PossHudUpdate(X86Context&, uint8_t*) {}

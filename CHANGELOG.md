@@ -1,3 +1,20 @@
+## 0.1.1
+
+- Tombol tendang menyala saat meter Game Breaker penuh; menekannya menjadi L + tendang.
+- Label Beta dihapus. Rilis dan cek pembaruan pindah ke PrdnID/Street-Android.
+
+## 0.1.57 (Beta, belum dirilis)
+
+- Kombo Gamebreaker saat tombol berapi-api diganti menjadi L + tendang (LT + B).
+
+## 0.1.56 (Beta, belum dirilis)
+
+- Saat tombol tendang berapi-api, menekannya mengirim kombo Gamebreaker (B + LT + RT). Belum teruji di HP.
+
+## 0.1.55 (Beta, belum dirilis)
+
+- Tombol tendang (B Shooting) menyala berapi-api seperti NBA Street selama meter Gamebreaker HOME penuh. Kombo otomatis B + LT + RT bawaan NBA dihapus.
+
 ## 0.1.54 (Beta, belum dirilis)
 
 - Bawaan: RESOLUTION NATIVE, INTERFACE WIDTH FULL SCREEN, GRAPHICS QUALITY ORIGINAL. Setelan tersimpan tidak diubah; tekan DEFAULTS untuk memakainya.
