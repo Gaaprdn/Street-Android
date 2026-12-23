@@ -105,4 +105,6 @@ bool ApplyGameFont();
 ImFont* PlainFont();
 // the settings panel's bold condensed face, null when the file is missing
 ImFont* BoldFont();
+// the FPS overlay's faces (native/ui.cpp); null before ApplyGameFont
+ImFont* PerfFont(int which);
 }  // namespace ui
