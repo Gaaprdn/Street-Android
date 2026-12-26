@@ -1,27 +1,13 @@
-# Daftar hapus untuk workflow ekstrak.yml (2026-12-18, 0.1.18): baris yang diawali "HAPUS: " dihapus otomatis saat Street.zip diekstrak.
-# Baris lain (termasuk ini) hanya catatan. Semuanya terukur tidak dipakai build maupun kode.
-# Bila ekstrak.yml belum diperbarui (versi lama tidak menghapus), hapus manual di GitHub.
-#
-# Folder salinan lama versi 0.1.0 (25 MB; semua isinya ada di root dengan versi lebih baru). Jangan unggah zip dengan folder induk lagi.
-HAPUS: StreetV3-Android-main
-# Folder sisa tahap awal (salinan lama CATATAN_BUG.md, ROADMAP.md, native/input.cpp, native/audio.cpp).
-HAPUS: StreetV3
-# Gambar sentuh tidak dipakai (hanya xc_a, xc_b, xc_x, xc_y, xc_dpad yang dipakai).
-HAPUS: app/src/main/assets/touch/xc_back.png
-HAPUS: app/src/main/assets/touch/xc_start.png
-HAPUS: app/src/main/assets/touch/xc_logo.png
-HAPUS: app/src/main/assets/touch/xc_lt.png
-HAPUS: app/src/main/assets/touch/xc_rt.png
-HAPUS: app/src/main/assets/touch/xc_black.png
-HAPUS: app/src/main/assets/touch/xc_white.png
-HAPUS: app/src/main/assets/touch/xc_ls_ring.png
-HAPUS: app/src/main/assets/touch/xc_ls_knob.png
-HAPUS: app/src/main/assets/touch/xc_rs_ring.png
-HAPUS: app/src/main/assets/touch/xc_rs_knob.png
-# 0.1.33: package diganti ke Recomp.PrdnID.FifaStreet; folder Java lama dan gambar NBA yang tidak dipakai kode (StreetScreen) dihapus.
-HAPUS: app/src/main/java/Recomp/PrdnID/NbaStreetV3
-HAPUS: app/src/main/assets/street/bg_import.jpg
-HAPUS: app/src/main/assets/street/bg_message.jpg
-HAPUS: app/src/main/assets/street/bg_street.jpg
-HAPUS: app/src/main/assets/street/dlg_access_id.jpg
-HAPUS: app/src/main/assets/street/import_fill.png
+# Daftar path yang akan dihapus saat workflow ekstrak berjalan.
+# Format: satu path per baris, diawali "HAPUS: " (baris lain diabaikan).
+# Contoh:
+# HAPUS: file_lama.txt
+# HAPUS: folder_lama
+HAPUS: android/assets/touch/up.png
+HAPUS: android/assets/touch/down.png
+HAPUS: android/assets/touch/left.png
+HAPUS: android/assets/touch/right.png
+HAPUS: pgo/pgo_16888.profraw
+HAPUS: pgo/pgo_19676.profraw
+HAPUS: pgo/default.profdata
+HAPUS: recharged/src/platform/community.h

@@ -1,134 +1,159 @@
-# Roadmap port FIFA Street (dari basis NBA Street V3)
+# Roadmap Performa MSCharged Android
 
-Satu tahap per sesi. Tiap tahap punya syarat selesai. Lampirkan hanya yang disebut di "Kirim".
-Tanda: [ ] belum, [x] selesai (konfirmasi pengguna). Bedakan selalu: terukur, dugaan, belum diverifikasi.
+_Terakhir diperbarui: 2026-12-26 (berdasarkan repo `origin/main` commit `feb5fd8`)_
 
-## Keadaan awal (terukur dari file yang diunggah)
+## Target
+- 60 FPS stabil (waktu frame di bawah 16,7 ms) saat pertandingan ramai.
+- Tidak crash dan RAM tidak terus naik selama 30 menit.
 
-- `default.xbe` baru: FIFA Street (EA-114), title `0x45410072`, SHA-1 `739a2fdb2bacee23b92726cc3b3b18b9f83cf664`,
-  retail, 11 seksi (`.text`, `D3D`, `XGRPH`, `DSOUND`, `XPP`, `.rdata`, `.data`, `DOLBY`, `$$XTIMAGE`, `$$XSIMAGE`, `.XTLID`).
-- Repo masih terkunci ke NBA Street V3: title `0x45410058`, SHA-1 `d7676ac8f729c056d5b24dfda3a42aec103599f1`.
-  Build akan menolak XBE FIFA sampai SHA-1 diganti.
-- Semua alamat NBA TIDAK berlaku di XBE FIFA: hook `0x2239F0` (`tools/game_hooks.toml`), `OVERRIDES` di
-  `tools/ensure_symbols.py` (BeginPush `0x356EB0`, EndPush `0x356ED0`, SetPalette `0x353A60`, visibility test,
-  IsBusy, FvfShader, DSOUND SetEG/Pause), `0x45DC20` dan `0x46701C` di `src/game/possession_log.cpp`,
-  nama file `Enviro.ast` / `ldscreen.viv` di `src/game/match_state.cpp`.
-- Belum diverifikasi: versi XDK FIFA (repo mengasumsikan 5849), nama folder data disc FIFA (kode mencari `NFS`).
+## Patokan awal (Pixel 7a, Mali-G710, rekaman 40,1 detik)
+| Ukuran | Nilai |
+|---|---|
+| FPS rata-rata | 46,1 |
+| Waktu frame p50 / p90 / p99 | 20,8 / 31,9 / 42,6 ms |
+| Thread game (CPU) | 13,06 ms per frame |
+| Thread FIFO membaca perintah GX | 6,67 ms per frame |
+| Thread game menunggu FIFO | 4,01 ms per frame |
+| Menunggu GPU | hampir 0 ms |
+| Pipeline baru saat main | 0 |
 
-## Aturan khusus tahap ini
+Kesimpulan sementara: hambatan utama di CPU. Sesi ini memakai layar 45 Hz, vsync mati, dan performance mode aktif, jadi perlu diukur ulang.
 
-- Setiap alamat harus diverifikasi di XBE FIFA (SHA-1 di atas). Alamat NBA dan alamat basis lama tidak dipercaya.
-- Jangan masukkan `default.xbe` ke repo atau zip. Jangan ubah `.github/` tanpa diminta.
-- Jangan ubah resolusi (`render_percent`, `RenderScale`) kecuali diminta.
-- Tiap update naikkan versi di `src/common/version.h` dan tulis di `CHANGELOG.md`.
-- Pemetaan tombol dan skin sentuh FIFA harus dari manual FIFA Street atau konfirmasi pengguna, bukan tebakan.
+## Hasil ukur terbaru (`frame-times_20261224_*.csv`, match saja `arena != Menus`)
+| Sesi CSV | Frame match | FPS | p50 | p90 | p99 | game CPU | FIFO | parse wait | GPU wait | Pipe baru |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `113301_9549` | 3.937 | **59,0** | **16,7** | 20,4 | 28,6 | 9,57 | 4,12 | 3,06 | 0,04 | 0 |
+| `113934_11939` | 11.423 | **59,5** | **16,7** | 19,8 | 23,3 | 9,25 | 3,91 | 2,38 | 0,23 | 3 |
+| `135021_21463` | 6.259 | **59,3** | **16,7** | **18,5** | **23,5** | **8,45** | **2,45** | **1,38** | **0,03** | **0** |
 
----
+## Fase 0: Ambil source Aurora
+- [x] Tambahkan step upload artifact `aurora-patched` di akhir `.github/workflows/build.yml` (commit `24a18ac`).
+- [x] Jalankan **Actions → build**, lalu unduh artifact `aurora-patched` (`aurora-patched_(1)-8ksiec.zip`, 383 file; `lib/gx/decode_memo.hpp` terkonfirmasi sudah masuk).
 
-- [x] **0. Identitas proyek**: ganti semua penanda NBA jadi FIFA Street.
-      - [x] 0a. `config/game.toml`: judul, title `0x45410072`, SHA-1 baru. `native/game_files.cpp` (`kImageSha1`) dan
-            `src/common/game_info.cpp` (judul, teks folder) ikut diganti.
-      - [x] 0b. `.github/workflows/build.yml` (diubah ATAS PERMINTAAN pengguna): `XBE_SHA1`, `APK_NAME`, `RELEASE_REPO`.
-            Catatan: `ekstrak.yml` melewati `.github/` di zip, jadi pasang manual (commit langsung).
-            Sesi 0.1.32: `XBE_SHA1`, `APK_NAME`, `RELEASE_REPO` (PrdnID/FifaStreet-Android, nama usulan; rilis dilewati bila repo belum ada) diganti.
-      - [x] 0c. `ci/default.xbe.enc` baru dari `default.xbe` FIFA, dienkripsi dengan `XBE_KEY`. Perbarui juga `README.md`.
-      - [x] 0d. Keputusan nama package. KEPUTUSAN 0.1.33 (permintaan pengguna): package DIGANTI dari `Recomp.PrdnID.NbaStreetV3` ke `Recomp.PrdnID.FifaStreet`, folder data `PrdnID/FifaStreet`, kelas `FifaStreetActivity`. Yang diubah, ubah juga folder Java, nama JNI,
-            `AndroidManifest.xml`, `app/build.gradle`, `HddDir`/`LogDir` di `native/main.cpp`, nama file settings (`*.toml`),
-            dan `ATURAN_AI.md`. Save/log lama NBA tidak ikut pindah.
-      - [x] 0e. Teks `strings.xml` (values dan values-in), ikon launcher, `assets/street/bg_*.jpg`.
-            0.1.32: gambar SEMENTARA teks polos (tools/fifa_placeholder_art.py), artwork final di tahap 9c.
-      Selesai: workflow lolos tahap cek SHA-1 dengan XBE FIFA. Kirim: Street.zip, log workflow.
+## Fase 1: Ukur ulang
+- [x] `StrikersStorage.copyRechargedLog()` sudah menyalin `frame-times_*.csv` dan `*.profraw` ke `PrdnID/Strikers/logs/` (commit `89796f9`).
+- [x] Data CSV match > 3 menit sudah terkumpul (`113934`: 11.423 frame, 59,5 FPS; `135021`: 6.259 frame, 59,3 FPS).
+- [ ] Ulangi tes dengan layar terkunci **60 Hz**, hemat baterai mati, HP dingin, dan catat RAM awal/akhir (log terbaru masih terbaca mode `45.00 Hz` dengan `vsync off`).
 
-- [x] **1. Netralkan kode khusus NBA**: kosongkan hook dan pembaca alamat NBA.
-      - [x] 1a. Kosongkan `[[hook]]` `NbaProjAspect` (`0x2239F0`) di `tools/game_hooks.toml`; `src/game/camera_widen.cpp`
-            jadi fungsi kosong.
-      - [x] 1b. Kosongkan `OVERRIDES` di `tools/ensure_symbols.py` (nilai 0 sampai tahap 3).
-      - [x] 1c. `possession_log.cpp`, `match_state.cpp`, dan `touch.cpp` (`g_defending`, DumpGuest): matikan pembacaan
-            `0x45DC20`, `0x46701C`, dan deteksi lewat `Enviro.ast`/`ldscreen.viv`. Sisakan fungsi kosong.
-      - [x] 1d. Periksa `src/d3d/d3d8.cpp` dan `sdk/runtime/cpu/dispatch.cpp` untuk alamat NBA literal.
-      Selesai: tidak ada akses alamat NBA yang berjalan. Kirim: Street.zip.
-      Sesi 0.1.36 (dikerjakan, MENUNGGU konfirmasi pengguna): 1a-1c dikosongkan; `text_patch.cpp` (ovl.viv@8889088) ikut dikosongkan.
-      `DumpGuest` (touch.cpp) dibiarkan: hanya menyalin memori fisik 0x80000000, bukan alamat NBA. `g_defending` dibiarkan:
-      hanya variabel, tidak membaca alamat; kini tetap false karena pengisinya (`UpdateBall`) kosong. 1d: `d3d8.cpp` hanya
-      komentar dan konstanta umum (0x400000 flag layar), `dispatch.cpp` tanpa literal alamat. Belum dikompilasi penuh (butuh SDL3/NDK).
+## Fase 2: PGO + ThinLTO
+- [x] Siapkan infrastruktur CMake, runtime flush profil, dan skrip merge (`AndroidPgoLto.cmake`, `pgo_runtime.cpp`, `scripts/merge_pgo.sh` di commit `012e36d`).
+- [x] Tambah input `workflow_dispatch` (`pgo_mode`, `thinlto`, `pgo_profile`) di `.github/workflows/build.yml` (`83d6c44`) dan salin otomatis `*.profraw` di `StrikersStorage.java` (`89796f9`).
+- [x] Build instrumentasi `pgo_mode: generate` **sukses** (`feb5fd8`) dengan cakupan target `mscharged` saja (ternyata **tidak** mencakup Aurora/GX/FIFO; lihat di bawah).
+  - _Catatan: instrumentasi `recharged_game_eu.so` sementara ditunda karena `-fprofile-generate` pada modul game memunculkan simbol undefined `DesireUpdate& DesireUpdate::operator=<int>(int)` (`_ZN12DesireUpdateaSIiEERS_T_`) yang ditangkap stub `abort()` di `libstubs.so`._
+- [x] Tes pertama Build 1 (`feb5fd8`, 2026-12-25): match 2:32 selesai tanpa crash di layar 60 Hz, tetapi **tidak menghasilkan data**. Penyebab (dari membaca kode): `std::_Exit` melewati penulisan `.profraw`; pencatatan frame Android tertahan `IsFrameLogEnabled()` yang selalu `false`; flag PGO hanya mengenai sumber target `mscharged`, bukan library statisnya (Aurora dan runtime).
+- [~] Perbaikan ketiganya sudah ditulis, **belum teruji lewat build**. CI juga bisa menggabungkan `pgo/*.profraw` sendiri saat `pgo_mode: use`.
+- [ ] Build `pgo_mode: generate` (manual), lalu pastikan `configure.log` memuat baris `Android PGO/LTO:` berisi target `aurora_*`.
+- [~] Profil kini juga ditulis tiap 30 detik; CI memeriksa instrumentasi; mode build push diatur lewat `pgo/MODE` (belum teruji).
+- [ ] Pasang APK hasil build tersebut, mainkan beberapa pertandingan (60 Hz, termasuk Mega Strike), keluar normal via **`QUIT RECHARGED`**, lalu ambil `pgo_*.profraw` dari `PrdnID/Strikers/logs/`.
+- [ ] Upload `pgo_*.profraw` ke folder `pgo/` di repo (penggabungan dilakukan CI).
+- [ ] Build ulang dengan profil (`pgo_mode: use`, `thinlto: true`), lalu bandingkan p50 dan p90 terhadap hasil `135021` (59,3 FPS, p50 16,7 / p90 18,5 ms).
 
-- [x] **2. Build pertama**: APK jadi dari XBE FIFA.
-      - [x] 2a. Jalankan `build.bat` (atau workflow); rekompilasi `default.xbe` FIFA ke `generated/game/`.
-      - [x] 2b. Catat versi XDK dan library dari hasil `xbe_symbols` (menggantikan asumsi 5849). Perbarui `layout.toml` SDK bila beda.
-      - [x] 2c. Periksa `game.toml` hasil build dengan `tools/check_symbols.py`.
-      Selesai: APK jadi dan terpasang di HP (belum perlu bisa main). Kirim: game.toml hasil build, log error bila gagal.
-      Sesi 0.1.37 (TERUKUR dari log-dan-simbol.zip): APK jadi; XDK 5849 (sama dengan asumsi); rekompilasi 14575 fungsi;
-      simbol terbaca 259, bernilai 0: 125. `check_symbols.py`: WAJIB KOSONG = BeginPush, EndPush, SetPalette, Begin/End/GetResult
-      VisibilityTest, IDirectSoundBuffer_SetEG, IDirectSoundBuffer_Pause, DirectSoundCreateStream, CDirectSoundStream_Process/
-      Release/GetStatus/Flush. Belum: pemasangan di HP dikonfirmasi pengguna.
+_Catatan tambahan: CI saat ini masih membangun ke-4 modul region (`_us`, `_eu`, `_jp`, `_kr`) padahal Android hanya mengemas `recharged_game_eu.so` — bisa dipangkas nanti agar build jauh lebih cepat._
 
-- [x] **3. Simbol**: cari ulang alamat yang tidak dikenali SDK di XBE FIFA.
-      - [x] 3a. BeginPush dan EndPush. DUGAAN: bila XDK sama dengan NBA, pola byte fungsi D3D identik, jadi cari lewat
-            pola dari disassembly NBA (`tools/xbe_tool.py`). Verifikasi tiap alamat dengan memeriksa pemanggilnya.
-      - [x] 3b. SetPalette (tulis `SET_TEXTURE_PALETTE` 0x1B20), visibility test (Begin/End/GetResult), IsBusy, `D3D_FvfShader`.
-      - [x] 3c. DSOUND: `IDirectSoundBuffer_SetEG` dan `Pause`. Catat yang memang tidak di-link game (DIKETAHUI_ABSEN).
-      - [x] 3d. Isi `OVERRIDES` hanya dengan alamat yang sudah diverifikasi. Build ulang.
-      Selesai: `check_symbols.py` melaporkan tidak ada simbol wajib bernilai 0. Kirim: game.toml, default.xbe.
-      Sesi 0.1.38 (dikerjakan, MENUNGGU konfirmasi build): TERUKUR di XBE FIFA. 3a BeginPush 0x251B80 (pDevice 0x261238, push 0, call 0x257950, Count+1, jmp 0x252050; pemanggil 0x18F45C, 0x18F62D, 0x18F73C, 0x19E471),
-      EndPush 0x251BA0 (`mov [pDevice],arg`; pemanggil 0x18EED0, 0x18EF53, 0x18F180, 0x18F203, 0x19E48C). 3b SetPalette 0x2539B0 (simpan ke [pDevice+stage*4+0xF98], tulis method 0x41B20+stage*0x40; 9 pemanggil 0x1949B2...0x19A66F),
-      BeginVisibilityTest 0x253B00 (header 0x817C8, dua dword 1; pemanggil 0x199B79), EndVisibilityTest 0x253BA0 (header 0x817CC; 0x199B9E), GetVisibilityTestResult 0x252C30 (entri 16 byte di [pDevice+0x7D4+i*4], error 0x88760828; 0x199BCE),
-      IsBusy 0x253AD0 (get/put 0x3240/0x3244 dan status 0x400700; dipanggil loop di init device 0x255FE0), D3D_FvfShader 0x2638D0 (`mov [ebx+0x794],0x2638D0` di init device 0x255FEB; isi file nol, ada di .bss D3D).
-      3c tabel .XTLID FIFA berpasangan (id, VA fungsi): IDirectSoundBuffer_SetEG id 0xB0067 = 0x266D40 (pemanggil 0x174BE5), Pause id 0xB0057 = 0x266DF4 (pemanggil 0x175AB5, 0x175B75); keduanya thunk this-0x1C.
-      DIKETAHUI_ABSEN (stream): id 0xB0004 tidak ada di .XTLID dan tidak ada vtable stream di .rdata/.data. 3d `OVERRIDES` terisi. Belum: build ulang dan `check_symbols.py` pada game.toml hasil build.
+### Hasil PGO + ThinLTO (2026-12-25, commit `95a6cfd`, `frame-times_20261225_131507_30960.csv`)
+- [x] Build `use` berhasil dan stabil: 58,4 FPS, p50 16,8 / p90 19,7 / p99 27,6 ms, maksimum 48,7 ms (match Vice, sekitar 5 menit, layar 45 Hz).
+- Efek PGO **belum dibuktikan** (beban draw call berbeda dari `135021`); pembandingan dilewati atas keputusan pemilik proyek.
+- [~] Build otomatis memakai `use` + ThinLTO (`pgo/MODE`). Permintaan 60 FPS pada surface ditambahkan di `GameActivity` (belum teruji).
+- Jika kode native banyak berubah, rekam ulang profil dengan `generate`.
 
-- [x] **4. Boot**: lewat logo, memuat database dan save, sampai adegan 3D tanpa crash.
-      - [x] 4a. `native/game_files.cpp`: verifikasi nama folder data disc FIFA (kode sekarang mencari `NFS`; ganti bila beda).
-            Deteksi ISO dan XBE lepas harus tetap jalan.
-      - [x] 4b. `GameImporter`/`StreetImport`: teks dan pemeriksaan impor sesuai FIFA.
-      - [x] 4c. Uji di HP, cek log awal dan crash (`crash_<tanggal>.txt`).
-      Selesai: minimal 60 detik di adegan tanpa crash. Kirim: hud_diag.log, crash log bila ada.
-      Sesi 0.1.39 (dikerjakan, MENUNGGU konfirmasi): tahap 3 dikonfirmasi (check_symbols: WAJIB KOSONG tidak ada; build jadi). TERUKUR dari hud_diag.log 0.1.38: boot sampai menu depan,
-      ~145 dtk, frame 7284, tanpa crash di log; save/UDATA dan database (.adf) terbaca; video intro (`femovies\eabigen.mad`, `intro.mad`) dibuka; audio puncak 0.4-0.7; pad terbaca (menu=1).
-      4a: folder data = `DATA`, kode diganti. 4b: tidak ada teks impor khusus NFS selain game_info.cpp (sudah diganti). BELUM: adegan 3D pertandingan belum dicapai (m=0 terus; InMatch memang masih stub sampai 7a).
-      Banyak `open ... MISSING` (114) untuk berkas opsional (`tops*`, `star*`, `bott*`, `*.axt/.ord/.orl`, `*.fel`, `usa.txt`, `datafile.txt`); DUGAAN: game menyelidiki berkas pengganti yang memang tidak ada di disc, bukan kerusakan; tidak ada log crash.
-      KONFIRMASI PENGGUNA (2026-12-20, laporan lisan tanpa log): sudah masuk lapangan 3D dan bertahan lebih dari 60 detik tanpa crash. Tahap 4 selesai.
+## Fase 3: Port `decode_memo` dari B2H
+- [x] Sambungkan `decode_memo.hpp` ke `command_processor.cpp` dan `gx.cpp` sebagai patch baru di `recharged/patches/aurora/` (`0139-memoize-gx-array-rebind-and-bind-group-lookup.patch`, commit `012e36d`).
+- [x] Periksa apakah patch MSCharged sudah punya optimasi serupa (sudah dicatat di header patch `0139`: XF register sudah ditangani di `store_xf_f32()`, `SourceDigestMemo` sengaja dilewati agar tidak berisiko tekstur basi; patch FIFO `0005`, `0007`, `0008`, `0010` dari `aurora-switch` juga sudah diport sebagai `0140` dan `0141`).
+- [~] Waktu FIFO turun dari patokan awal **6,67 ms** menjadi **2,45 ms** (`135021`); tinggal konfirmasi grafis tidak rusak di build terbaru (`feb5fd8`).
 
-- [x] **5. Video dan audio**: pastikan video intro/menu dan suara jalan. Kirim: hud_diag.log, catatan hasil dengar.
-      KONFIRMASI PENGGUNA (2026-12-20, lisan tanpa log): video dan audio normal semua di HP. Tahap 5 selesai.
+### FPS drop di cutscene, replay, selebrasi (2026-12-26)
+- [x] Penyebab pemicu: DRS cutscene (maks. 720p) sudah ada tetapi tidak pernah aktif, karena status match hanya dibaca saat `scene_count > 0` (saat match kosong kecuali pause). Log sesi 06:53 tidak memuat satu pun baris `cutscene DRS`.
+- [~] Perbaikan di `original_game.cpp` (ikut memeriksa `in_match`), **belum teruji lewat build**.
+- [ ] Tes di HP: log harus memuat `Display: cutscene DRS cap -> 720p`; kirim `frame-times_*.csv` bila masih drop.
 
-- [ ] **6. Menu dan kontrol**: gamepad dulu, sentuh menyusul.
-      - [ ] 6a. Gamepad mengikuti posisi pad Xbox. Verifikasi fungsi tiap tombol di FIFA Street.
-      - [ ] 6b. Deteksi jeda: cari penanda jeda di FIFA (alamat NBA tidak dipakai). Tanpa ini binding kustom tetap aktif di menu jeda.
-      - [ ] 6c. Skin sentuh FIFA: operan, tembakan, lob, skill move/trik, sprint, tekel/slide. Buang skin basket
-            (Shoot/Dunk, Block, Steal) dan `tools/nba_art.py`; buat skrip skin baru. Pemetaan dari manual FIFA Street.
-            Sesi 0.1.43 (dikerjakan, MENUNGGU konfirmasi di HP): skin FIFA dari pengguna terpasang (`tools/fifa_art.py`), A B X Y di kanan, Y tempat sendiri. Belum: Turbo/sprint (6d), skin bertahan otomatis (tahap 8).
-      - [ ] 6d. Turbo NBA (LT/RT/L3, 3 tingkat) dievaluasi ulang: apakah ada padanan di FIFA atau jadi tombol sprint biasa.
-      Selesai: kontrol dikonfirmasi pengguna di HP. Kirim: screenshot, hud_diag.log (baris `pad:`).
+- [~] `.profraw` kini dipindahkan (bukan disalin) ke `PrdnID/Strikers/logs/`, agar file lama tidak muncul lagi (belum teruji).
 
-- [ ] **7. Pertandingan**: render lapangan, teks/font, HUD.
-      - [x] 7a. `InMatch()`: cari penanda pertandingan hidup yang baru (nama file yang dibuka game atau bendera di memori).
-            Syarat: tidak aktif di menu, jeda, logo, loading.
-      
-            Sesi 0.1.42 (dikerjakan, MENUNGGU konfirmasi): versi file. TERUKUR dari hud_diag.log 0.1.38: mulai = `frontend\ingame.big` dibuka (38.28 dtk, tidak dibaca sebelumnya); selesai = `preloadz.big` (dibuka hanya di boot dan saat kembali ke menu 150.74 dtk) / `feman.big`.
-            Belum: bola mulai jalan (flag menyala sejak loading), menu jeda (flag tetap menyala), stadion/mode lain. DUGAAN: tiap mode membuka `ingame.big`.
+## Rilis 0.1.1 (rilis resmi pertama)
+- [~] Versi diubah ke 0.1.1 (`versionCode` 2), belum teruji lewat build.
+- [~] Lencana/tautan komunitas Discord dan bagian Discord di Settings dihapus permanen.
+- [ ] Pasang 4 secret keystore baru di GitHub, lalu build.
+- [ ] Uji pemasangan bersih di HP, lalu buat GitHub Release dengan tag `v0.1.1`.
 
-- [ ] 7b. Aspek kamera (`WidenAspect`): cari pembuat matriks perspektif FIFA, lalu hook baru. DUGAAN: fungsinya mirip NBA.
-      Sesi 0.1.44 (dikerjakan, MENUNGGU konfirmasi di HP): tanpa hook; `WidenAspect` menulis aspek bingkai ke float 0x289CCC/0x289CC8 (getter 0xD73F0). Syarat: INTERFACE WIDTH = FULL SCREEN.
-      - [ ] 7c. Scoreboard/HUD 4:3 (`HudSqueeze`, `hud_aspect` di `layout.toml`); cek `MarkDirty` pada lock `NOOVERWRITE` untuk font.
-      Sesi 0.1.45 (dikerjakan, MENUNGGU konfirmasi di HP): pemampatan aktif di menu dan match (`touch::HudSqueeze`), sentuhan menu dikoreksi. Kirim: screenshot menu dan match, baris `hudk:`.
-            Sesi 0.1.46 (dikerjakan, MENUNGGU konfirmasi di HP): log 0.1.45 menunjukkan tidak ada draw yang lolos syarat (`xrhw=0`, `tanpa_depth=0`), HUD tetap melebar; syarat depth dilonggarkan. Kirim: screenshot match dan baris `hudk:` (kini dengan zen/zwrite).
-      - [ ] 7d. Uji alpha/blend dan palet P8 bila ada tekstur salah.
-      Selesai: pertandingan terlihat benar di HP. Kirim: screenshot, hud_diag.log (baris `hudk:`).
+### Ikon, identitas, dan menu (2026-12-26)
+- [~] Ikon baru, paket `recomp.PrdnID.MSCharged`, nama `MSCharged`, teks versi 0.1.1.
+- [~] Gameplay digabung ke Settings (tab GAMEPLAY).
+- [~] Unlock all meminta password, dengan disclaimer dan tautan Telegram.
+- [~] `debuggable="false"`; mode dev lewat ketuk VERSION 10x (Settings > Credits) dan kode.
+- [ ] Uji semuanya lewat build.
 
-- [ ] **8. Serang/bertahan otomatis**: cari pembaca pemegang bola dan tim pengguna di FIFA (tabel kontroler, bukan alamat NBA).
-      Selesai: skin tombol berganti serang/bertahan saat penguasaan bola berubah. Kirim: hud_diag.log (baris `bola:`).
+## Fase 4: Sisa hambatan
+- [ ] Selidiki thread game saat frame 45-55 ms.
+- [ ] `rgba8_tile` hanya jika profil menunjukkan konversi tekstur berat.
+- [ ] Pipeline cache hanya jika muncul pipeline yang terlewat (saat ini `0 demand misses`).
 
-- [ ] **9. Performa, tampilan, dan rilis**.
-      - [ ] 9a. Perf log dan pengaturan grafis di HP.
-      - [ ] 9b. `translations.cpp` dan `strings.xml`: buang sisa teks NBA.
-      - [ ] 9c. Ikon dan gambar aplikasi final; naikkan versi; `CHANGELOG.md`; rilis.
-      Selesai: APK rilis dari workflow. Kirim: build APK.
+## Fase 5: Stabilisasi
+- [ ] Main 30 menit dan pantau RAM serta suhu (pernah tercatat 4,9 GB).
+- [ ] Port `lib/gfx/memory_guard.{cpp,hpp}` dan `lib/vulkan/vk_memory_stats.h` dari **B3H (`sb3utage-indo`)** untuk:
+  - Memantau penggunaan memori Vulkan (VMA, texture, target, buffer, staging bytes, `oomEvents`/`oomRecovered`).
+  - Memangkas cache tekstur & pipeline saat menerima `onTrimMemory` dari Android atau saat `VK_ERROR_OUT_OF_DEVICE_MEMORY`.
+  - Log penggunaan memori berkala selama sesi 30 menit dan mode low-RAM otomatis untuk HP ≤ 4 GB.
+- [ ] Uji di HP Adreno juga.
+- [ ] Buang patch yang tidak memberi hasil terukur.
+- [ ] Cek lisensi kode B2H dan B3H yang disalin sebelum rilis (catatan: `0139` ditulis sebagai clean-room MIT-compatible port; cek lisensi GPLv3 sebelum menyalin langsung dari B3H/B2H).
+- [ ] Jika nanti menurunkan syarat minimum ke Android 10 (Fase 6), tinjau perbedaan varian `aurora10/` milik **B2H**.
 
-- [ ] **10. Ikon match hanya saat pertandingan**: stik dan tombol aksi tampil hanya saat `InMatch()` benar
-      (bergantung 7a). Selesai: tidak tampil di menu, jeda, logo, loading. Kirim: screenshot menu dan match, hud_diag.log (baris `match:`).
+## Fase 6: Jadi versi ponsel sepenuhnya
 
-## Perlu ditanyakan ke pengguna
+### Kontrol
+- [ ] Semua aksi game bisa dimainkan dengan sentuhan, tanpa Wii Remote atau keyboard.
+- [ ] Ganti gerakan goyang dan pointer (mis. menepis Mega Strike) dengan geser/tap.
+- [ ] Editor tata letak tombol: posisi, ukuran, transparansi.
+- [ ] Dukungan gamepad; tombol sentuh otomatis sembunyi saat gamepad dipakai.
+- [ ] Getar HP dan opsi giroskop.
 
-- Masih punya repo FIFA Street lama (basis sebelum jadi NBA)? Hook dan alamat di dalamnya bisa menghemat tahap 3 sampai 8.
-- Nama package baru atau tetap `Recomp.PrdnID.FifaStreet` sementara?
-- Region disc yang dipakai (XBE ini NA). Apakah perlu mendukung region lain?
+### Tampilan
+- [ ] Menu besar dan ramah jari; sembunyikan opsi desktop (window, fullscreen, hotkey F1/F2, Discord).
+- [ ] Rasio 20:9 tanpa gambar gepeng (bukan `stretch`); HUD aman dari notch.
+- [ ] Perbaiki font launcher yang gagal dimuat (`LiberationSans-Bold.ttf`, `Roboto-Medium.ttf`).
+
+### Sistem Android
+- [ ] Pemilih file disc pertama kali, tanpa harus menaruh file di folder tertentu.
+- [ ] Pause otomatis saat ada telepon atau pindah aplikasi; lanjut tanpa crash.
+- [ ] Tombol Back membuka menu pause.
+- [ ] Backup dan impor save.
+- [ ] Preset grafis otomatis sesuai HP, plus mode hemat baterai 30 FPS.
+
+### Online dan rilis
+- [ ] Sertakan `libcurl` agar fitur online dan laporan pertandingan bisa jalan.
+- [ ] Ikon, nama aplikasi, dan keystore rilis tetap.
+- [ ] Turunkan syarat minimum dari Android 13 ke 10-12 hanya jika teruji stabil.
+
+Selesai jika: pemain baru bisa memasang APK, memilih file game, dan menamatkan satu pertandingan hanya dengan HP.
+
+## Fase 7: Hapus proyek Switch dan PC (Android saja)
+Kerjakan setelah build Android stabil. Hapus sedikit demi sedikit, build ulang setiap langkah.
+
+- [ ] Simpan cadangan lewat branch atau tag sebelum menghapus.
+- [~] Sebelum menghapus `patches/aurora-switch/`, periksa patch optimasi FIFO (0003-0008) dan 0010. _(Catatan: `0005`, `0007`, `0008`, dan `0010` sudah diport ke `patches/aurora/0140` & `0141` di commit `012e36d`; sisa `0003`, `0004`, `0006` perlu dicek sebelum dihapus.)_
+- [ ] Hapus `patches/aurora-switch/`, `patches/dawn-switch/`, `patches/uam/` (jika hanya dipakai Switch).
+- [ ] Hapus `cmake/Switch*.cmake` dan source khusus Switch.
+- [ ] Hapus preset, installer, dan alat rilis Windows, Linux, macOS, dan Steam Deck.
+- [ ] Bersihkan pemanggilan file yang dihapus di `CMakeLists.txt` dan `CMakePresets.json`.
+- [ ] Perbarui README.
+
+Jangan hapus: `patches/aurora/` (dipakai build Android), kode bersama di `src/`, dan alat yang dijalankan di komputer saat build. Simpan juga file lisensi.
+
+Catatan: setelah dipangkas, mengambil pembaruan dari Recharged asli akan lebih sulit.
+
+## Referensi: B2H dan strikers-droid
+Perbandingan dari membaca source, belum diuji dengan benchmark.
+
+### Performa, dari B2H (masuk Fase 3 dan 4)
+- [x] `decode_memo` sudah diport sebagai `patches/aurora/0139-memoize-gx-array-rebind-and-bind-group-lookup.patch`.
+- [ ] `rgba8_tile` (NEON) hanya jika konversi tekstur terbukti berat.
+
+### Perbaikan Android, dari strikers-droid (masuk Fase 3)
+- [ ] Bandingkan `tools/aurora-local-changes.patch` dengan artifact `aurora-patched`.
+- [ ] Ambil hanya perbaikan yang relevan, satu patch per tahap, lalu ukur ulang.
+
+### Versi ponsel, dari strikers-droid (masuk Fase 6)
+- [ ] Pelajari editor tombol sentuh dan label tombol yang berubah sesuai situasi bola.
+- [ ] Pelajari pemilih file disc, dukungan gamepad, preset grafis, dan tombol berbagi log.
+- [ ] Rancang sendiri gesture Wii seperti menepis Mega Strike (tidak ada di versi GameCube).
+
+Sebelum menyalin kode, cek lisensi tiap file. Kode game hasil rekonstruksi dan komponen pihak ketiga tidak otomatis bebas dipakai.
